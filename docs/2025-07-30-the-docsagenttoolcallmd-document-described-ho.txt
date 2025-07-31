@@ -1,0 +1,2013 @@
+╭──────────────────────────────────────────────────────╮
+│ ✻ Welcome to Claude Code!                            │
+│                                                      │
+│   /help for help, /status for your current setup     │
+│                                                      │
+│   cwd: /Users/feng/work/opensource/coze/coze-studio  │
+╰──────────────────────────────────────────────────────╯
+
+> The @docs/agent_tool_call.md document described how the coze-studio implements its agent-call 
+  loop, the @docs/python_version_plan.md described a basic plan for implementing the agent 
+  execution framework in python. for all the functions in the "Key functions to implement" 
+  section, please add full parameter list with type annotations and return values, also with 
+  proper pdoc for the main function descriptions
+  ⎿  Read docs/agent_tool_call.md (69 lines)
+  ⎿  Read docs/python_version_plan.md (180 lines)
+
+⏺ I'll enhance the Python version plan by adding full parameter lists with type annotations and
+  return values for all functions in the "Key functions to implement" section.
+
+⏺ Update Todos
+  ⎿  ☐ Add type annotations and docstrings for build_agent_graph function        
+     ☐ Add type annotations and docstrings for render_persona function
+     ☐ Add type annotations and docstrings for retrieve_knowledge function
+     ☐ Add type annotations and docstrings for pre_retrieve_tools function
+     ☐ Add type annotations and docstrings for process_interrupts function
+     ☐ Add type annotations and docstrings for manage_context_window function
+     ☐ Add type annotations and docstrings for handle_checkpointing function
+     ☐ Add type annotations and docstrings for validate_tool_calls function
+     ☐ Add type annotations and docstrings for format_streaming_response function
+     ☐ Add type annotations and docstrings for track_usage_metrics function
+     ☐ Add type annotations and docstrings for enhanced tool management functions
+
+⏺ Update Todos
+  ⎿  ☐ Add type annotations and docstrings for build_agent_graph function        
+     ☐ Add type annotations and docstrings for render_persona function
+     ☐ Add type annotations and docstrings for retrieve_knowledge function
+     ☐ Add type annotations and docstrings for pre_retrieve_tools function
+     ☐ Add type annotations and docstrings for process_interrupts function
+     ☐ Add type annotations and docstrings for manage_context_window function
+     ☐ Add type annotations and docstrings for handle_checkpointing function
+     ☐ Add type annotations and docstrings for validate_tool_calls function
+     ☐ Add type annotations and docstrings for format_streaming_response function
+     ☐ Add type annotations and docstrings for track_usage_metrics function
+     ☐ Add type annotations and docstrings for enhanced tool management functions
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 360 additions and 10 removals                    
+       105    
+       106    ### Missing Core Functions:
+       107    
+       108 -  1. build_agent_graph() - Create execution flow
+       109 -  2. render_persona() - Process agent persona/prompt
+       110 -  3. retrieve_knowledge() - RAG knowledge retrieval
+       111 -  4. pre_retrieve_tools() - Tool preparation
+       112 -  5. process_interrupts() - Handle interactive flows
+       113 -  6. manage_context_window() - Token limit management
+       114 -  7. handle_checkpointing() - Resumable execution
+       115 -  8. validate_tool_calls() - Tool call validation
+       116 -  9. format_streaming_response() - Response formatting
+       117 -  10. track_usage_metrics() - Token/cost tracking
+       108 +  1. **build_agent_graph()**
+       109 +  ```python
+       110 +  from typing import Dict, Any, List, Optional
+       111 +  from dataclasses import dataclass
+       112    
+       113 +  @dataclass
+       114 +  class AgentGraphNode:
+       115 +      node_id: str
+       116 +      node_type: str
+       117 +      dependencies: List[str]
+       118 +      config: Dict[str, Any]
+       119 +  
+       120 +  def build_agent_graph(
+       121 +      agent_config: Dict[str, Any],
+       122 +      tools: List[Dict[str, Any]],
+       123 +      knowledge_sources: Optional[List[Dict[str, Any]]] = None
+       124 +  ) -> Dict[str, AgentGraphNode]:
+       125 +      """
+       126 +      Create execution flow graph for ReAct agent pattern.
+       127 +      
+       128 +      Builds the execution nodes for persona rendering, knowledge retrieval,
+       129 +      tool pre-retrieval, prompt template assembly, LLM execution, and 
+       130 +      suggestion generation following the Eino framework pattern.
+       131 +      
+       132 +      Args:
+       133 +          agent_config: Agent configuration containing persona, prompts, model 
+           + settings
+       134 +          tools: List of available tools with their schemas and configurations
+       135 +          knowledge_sources: Optional list of knowledge base configurations for RAG
+       136 +          
+       137 +      Returns:
+       138 +          Dictionary mapping node IDs to AgentGraphNode objects representing
+       139 +          the execution flow graph
+       140 +          
+       141 +      Raises:
+       142 +          ValueError: If agent_config is missing required fields
+       143 +          TypeError: If tools list contains invalid tool definitions
+       144 +      """
+       145 +      pass
+       146 +  
+       147 +  2. **render_persona()**
+       148 +  ```python
+       149 +  from typing import Dict, Any, Optional
+       150 +  
+       151 +  def render_persona(
+       152 +      persona_template: str,
+       153 +      user_input: Dict[str, Any],
+       154 +      context_variables: Optional[Dict[str, Any]] = None
+       155 +  ) -> str:
+       156 +      """
+       157 +      Process agent persona and prompt templates with dynamic context.
+       158 +      
+       159 +      Renders the agent's persona prompt by substituting template variables
+       160 +      with user input and context data, following Jinja2-style templating.
+       161 +      
+       162 +      Args:
+       163 +          persona_template: Template string containing the agent's personality and 
+           + instructions
+       164 +          user_input: User's current input containing query and metadata
+       165 +          context_variables: Optional additional variables for template rendering
+       166 +          
+       167 +      Returns:
+       168 +          Rendered persona string ready for LLM consumption
+       169 +          
+       170 +      Raises:
+       171 +          TemplateError: If template contains invalid syntax
+       172 +          KeyError: If required template variables are missing
+       173 +      """
+       174 +      pass
+       175 +  
+       176 +  3. **retrieve_knowledge()**
+       177 +  ```python
+       178 +  from typing import List, Dict, Any, Optional, Tuple
+       179 +  from dataclasses import dataclass
+       180 +  
+       181 +  @dataclass
+       182 +  class KnowledgeDocument:
+       183 +      content: str
+       184 +      metadata: Dict[str, Any]
+       185 +      relevance_score: float
+       186 +      source: str
+       187 +  
+       188 +  def retrieve_knowledge(
+       189 +      query: str,
+       190 +      knowledge_sources: List[Dict[str, Any]], 
+       191 +      max_results: int = 10,
+       192 +      similarity_threshold: float = 0.7,
+       193 +      rerank: bool = True
+       194 +  ) -> Tuple[List[KnowledgeDocument], Dict[str, Any]]:
+       195 +      """
+       196 +      Perform RAG knowledge retrieval for agent context enhancement.
+       197 +      
+       198 +      Searches knowledge bases using vector similarity and optional reranking
+       199 +      to find relevant documents for the user query. Supports multiple
+       200 +      knowledge sources with weighted retrieval.
+       201 +      
+       202 +      Args:
+       203 +          query: User's search query for knowledge retrieval
+       204 +          knowledge_sources: List of knowledge base configurations with endpoints
+       205 +          max_results: Maximum number of documents to retrieve per source
+       206 +          similarity_threshold: Minimum similarity score for document inclusion
+       207 +          rerank: Whether to apply semantic reranking to results
+       208 +          
+       209 +      Returns:
+       210 +          Tuple of (retrieved documents list, retrieval metadata dict)
+       211 +          
+       212 +      Raises:
+       213 +          ConnectionError: If knowledge base is unavailable
+       214 +          ValueError: If query is empty or invalid
+       215 +      """
+       216 +      pass
+       217 +  
+       218 +  4. **pre_retrieve_tools()**
+       219 +  ```python
+       220 +  from typing import List, Dict, Any, Optional, Set
+       221 +  
+       222 +  def pre_retrieve_tools(
+       223 +      user_query: str,
+       224 +      available_tools: List[Dict[str, Any]],
+       225 +      agent_config: Dict[str, Any],
+       226 +      max_tools: int = 20,
+       227 +      use_semantic_matching: bool = True
+       228 +  ) -> Tuple[List[Dict[str, Any]], Set[str]]:
+       229 +      """
+       230 +      Prepare and filter tools based on query relevance for agent execution.
+       231 +      
+       232 +      Analyzes user query to identify potentially relevant tools, reducing
+       233 +      the tool context sent to LLM while maintaining capability coverage.
+       234 +      Uses semantic similarity and keyword matching.
+       235 +      
+       236 +      Args:
+       237 +          user_query: User's input query for tool relevance analysis
+       238 +          available_tools: Complete list of tools with schemas and descriptions
+       239 +          agent_config: Agent configuration containing tool preferences
+       240 +          max_tools: Maximum number of tools to include in LLM context
+       241 +          use_semantic_matching: Whether to use embedding-based tool matching
+       242 +          
+       243 +      Returns:
+       244 +          Tuple of (filtered tools list, set of excluded tool names)
+       245 +          
+       246 +      Raises:
+       247 +          ValueError: If max_tools exceeds available tools
+       248 +          RuntimeError: If semantic matching fails
+       249 +      """
+       250 +      pass
+       251 +  
+       252 +  5. **process_interrupts()**
+       253 +  ```python
+       254 +  from typing import Dict, Any, Optional, AsyncGenerator
+       255 +  from enum import Enum
+       256 +  
+       257 +  class InterruptType(Enum):
+       258 +      OAUTH_REQUIRED = "oauth_required"
+       259 +      USER_INPUT_NEEDED = "user_input_needed"
+       260 +      APPROVAL_REQUIRED = "approval_required"
+       261 +      ERROR_RECOVERY = "error_recovery"
+       262 +  
+       263 +  async def process_interrupts(
+       264 +      interrupt_event: Dict[str, Any],
+       265 +      agent_state: 'AgentState',
+       266 +      timeout_seconds: int = 300
+       267 +  ) -> AsyncGenerator[Dict[str, Any], None]:
+       268 +      """
+       269 +      Handle interactive flows requiring user intervention during agent execution.
+       270 +      
+       271 +      Manages OAuth flows, user input requests, approval dialogs, and error
+       272 +      recovery scenarios. Supports resumable execution after interrupt resolution.
+       273 +      
+       274 +      Args:
+       275 +          interrupt_event: Event data containing interrupt type and context
+       276 +          agent_state: Current agent execution state for context preservation
+       277 +          timeout_seconds: Maximum time to wait for user response
+       278 +          
+       279 +      Yields:
+       280 +          Status updates and user interface events during interrupt handling
+       281 +          
+       282 +      Returns:
+       283 +          Final resolution data when interrupt is resolved
+       284 +          
+       285 +      Raises:
+       286 +          TimeoutError: If user doesn't respond within timeout
+       287 +          InterruptError: If interrupt cannot be resolved
+       288 +      """
+       289 +      pass
+       290 +  
+       291 +  6. **manage_context_window()**
+       292 +  ```python
+       293 +  from typing import List, Dict, Any, Tuple, Optional
+       294 +  
+       295 +  def manage_context_window(
+       296 +      messages: List[Dict[str, Any]],
+       297 +      max_tokens: int,
+       298 +      preserve_system: bool = True,
+       299 +      compression_ratio: float = 0.7
+       300 +  ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
+       301 +      """
+       302 +      Manage conversation context to fit within model token limits.
+       303 +      
+       304 +      Implements intelligent message truncation, compression, and summarization
+       305 +      to maintain conversation coherence while respecting token constraints.
+       306 +      Preserves system messages and recent context.
+       307 +      
+       308 +      Args:
+       309 +          messages: List of conversation messages with content and metadata
+       310 +          max_tokens: Maximum token limit for the model context window
+       311 +          preserve_system: Whether to always keep system/persona messages
+       312 +          compression_ratio: Target compression ratio for older messages
+       313 +          
+       314 +      Returns:
+       315 +          Tuple of (trimmed messages list, token usage statistics dict)
+       316 +          
+       317 +      Raises:
+       318 +          ValueError: If max_tokens is too small for minimum context
+       319 +          TokenCountError: If token counting fails
+       320 +      """
+       321 +      pass
+       322 +  
+       323 +  7. **handle_checkpointing()**
+       324 +  ```python
+       325 +  from typing import Dict, Any, Optional, AsyncGenerator
+       326 +  import asyncio
+       327 +  
+       328 +  async def handle_checkpointing(
+       329 +      agent_state: 'AgentState',
+       330 +      checkpoint_id: str,
+       331 +      operation: str = "save",
+       332 +      storage_backend: Optional[str] = None
+       333 +  ) -> Dict[str, Any]:
+       334 +      """
+       335 +      Manage resumable execution state persistence for complex workflows.
+       336 +      
+       337 +      Provides checkpoint save/restore functionality for long-running agent
+       338 +      executions. Supports multiple storage backends and incremental updates.
+       339 +      
+       340 +      Args:
+       341 +          agent_state: Current agent execution state to checkpoint
+       342 +          checkpoint_id: Unique identifier for the checkpoint
+       343 +          operation: Either "save", "load", or "delete" checkpoint operation
+       344 +          storage_backend: Storage backend type ("redis", "file", "database")
+       345 +          
+       346 +      Returns:
+       347 +          Dictionary containing checkpoint metadata and operation status
+       348 +          
+       349 +      Raises:
+       350 +          CheckpointError: If checkpoint operation fails
+       351 +          StorageError: If storage backend is unavailable
+       352 +      """
+       353 +      pass
+       354 +  
+       355 +  8. **validate_tool_calls()**
+       356 +  ```python
+       357 +  from typing import List, Dict, Any, Tuple, Optional
+       358 +  from dataclasses import dataclass
+       359 +  
+       360 +  @dataclass
+       361 +  class ValidationResult:
+       362 +      is_valid: bool
+       363 +      errors: List[str]
+       364 +      warnings: List[str]
+       365 +      corrected_calls: Optional[List[Dict[str, Any]]] = None
+       366 +  
+       367 +  def validate_tool_calls(
+       368 +      tool_calls: List[Dict[str, Any]],
+       369 +      available_tools: Dict[str, Dict[str, Any]],
+       370 +      strict_mode: bool = True,
+       371 +      auto_correct: bool = False
+       372 +  ) -> ValidationResult:
+       373 +      """
+       374 +      Validate LLM-generated tool calls against tool schemas before execution.
+       375 +      
+       376 +      Performs comprehensive validation including parameter types, required fields,
+       377 +      tool availability, and security constraints. Can auto-correct minor issues.
+       378 +      
+       379 +      Args:
+       380 +          tool_calls: List of tool calls from LLM with function names and arguments
+       381 +          available_tools: Dictionary mapping tool names to their schemas
+       382 +          strict_mode: Whether to enforce strict schema validation
+       383 +          auto_correct: Whether to attempt automatic correction of minor errors
+       384 +          
+       385 +      Returns:
+       386 +          ValidationResult containing validation status and any corrections
+       387 +          
+       388 +      Raises:
+       389 +          SchemaError: If tool schema is malformed
+       390 +          SecurityError: If tool call violates security constraints
+       391 +      """
+       392 +      pass
+       393 +  
+       394 +  9. **format_streaming_response()**
+       395 +  ```python
+       396 +  from typing import AsyncGenerator, Dict, Any, Optional, Union
+       397 +  
+       398 +  async def format_streaming_response(
+       399 +      response_stream: AsyncGenerator[Dict[str, Any], None],
+       400 +      format_type: str = "markdown",
+       401 +      include_metadata: bool = False,
+       402 +      user_preferences: Optional[Dict[str, Any]] = None
+       403 +  ) -> AsyncGenerator[Union[str, Dict[str, Any]], None]:
+       404 +      """
+       405 +      Format streaming agent responses for real-time user display.
+       406 +      
+       407 +      Processes raw agent events into formatted output suitable for different
+       408 +      client interfaces. Handles markdown rendering, code highlighting,
+       409 +      and metadata inclusion based on user preferences.
+       410 +      
+       411 +      Args:
+       412 +          response_stream: Async generator of raw agent response events
+       413 +          format_type: Output format ("markdown", "html", "plain", "json")
+       414 +          include_metadata: Whether to include execution metadata in output
+       415 +          user_preferences: Optional user formatting preferences
+       416 +          
+       417 +      Yields:
+       418 +          Formatted response chunks ready for client consumption
+       419 +          
+       420 +      Raises:
+       421 +          FormattingError: If response formatting fails
+       422 +          StreamError: If input stream is corrupted
+       423 +      """
+       424 +      pass
+       425 +  
+       426 +  10. **track_usage_metrics()**
+       427 +  ```python
+       428 +  from typing import Dict, Any, Optional, List
+       429 +  from dataclasses import dataclass
+       430 +  from datetime import datetime
+       431 +  
+       432 +  @dataclass
+       433 +  class UsageMetrics:
+       434 +      tokens_used: int
+       435 +      cost_usd: float
+       436 +      execution_time_ms: int
+       437 +      tool_calls_count: int
+       438 +      model_calls_count: int
+       439 +      timestamp: datetime
+       440 +  
+       441 +  def track_usage_metrics(
+       442 +      agent_execution: Dict[str, Any],
+       443 +      pricing_config: Dict[str, float],
+       444 +      session_id: Optional[str] = None,
+       445 +      user_id: Optional[str] = None
+       446 +  ) -> UsageMetrics:
+       447 +      """
+       448 +      Track and calculate token usage, costs, and performance metrics for agent 
+           + execution.
+       449 +      
+       450 +      Monitors resource consumption across LLM calls, tool executions, and
+       451 +      knowledge retrievals. Calculates costs based on current pricing models
+       452 +      and tracks performance metrics for optimization.
+       453 +      
+       454 +      Args:
+       455 +          agent_execution: Complete agent execution data with all events
+       456 +          pricing_config: Dictionary containing model pricing per token/request
+       457 +          session_id: Optional session identifier for metric aggregation
+       458 +          user_id: Optional user identifier for usage tracking
+       459 +          
+       460 +      Returns:
+       461 +          UsageMetrics object containing comprehensive usage statistics
+       462 +          
+       463 +      Raises:
+       464 +          MetricsError: If metric calculation fails
+       465 +          PricingError: If pricing configuration is invalid
+       466 +      """
+       467 +      pass
+       468 +  
+       469    ### Enhanced Tool Management:
+       470    
+       471    1. parallel_tool_executor() - Already exists, needs ReAct integration
+
+⏺ Update Todos
+  ⎿  ☒ Add type annotations and docstrings for build_agent_graph function        
+     ☒ Add type annotations and docstrings for render_persona function
+     ☒ Add type annotations and docstrings for retrieve_knowledge function
+     ☒ Add type annotations and docstrings for pre_retrieve_tools function
+     ☒ Add type annotations and docstrings for process_interrupts function
+     ☒ Add type annotations and docstrings for manage_context_window function
+     ☒ Add type annotations and docstrings for handle_checkpointing function
+     ☒ Add type annotations and docstrings for validate_tool_calls function
+     ☒ Add type annotations and docstrings for format_streaming_response function
+     ☒ Add type annotations and docstrings for track_usage_metrics function
+     ☐ Add type annotations and docstrings for enhanced tool management functions
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 160 additions and 4 removals                 
+       468    
+       469    ### Enhanced Tool Management:
+       470    
+       471 -  1. parallel_tool_executor() - Already exists, needs ReAct integration
+       472 -  2. tool_call_validator() - Validate tool calls before execution
+       473 -  3. tool_result_processor() - Process and format tool results
+       474 -  4. interrupt_handler() - Handle OAuth, user input interrupts
+       471 +  1. **parallel_tool_executor()** - Already exists, needs ReAct integration
+       472 +  ```python
+       473 +  from typing import List, Dict, Any, Optional, Tuple
+       474 +  import asyncio
+       475    
+       476 +  async def parallel_tool_executor(
+       477 +      tool_calls: List[Dict[str, Any]],
+       478 +      available_tools: Dict[str, Any],
+       479 +      max_concurrent: int = 5,
+       480 +      timeout_per_tool: int = 30,
+       481 +      retry_failed: bool = True
+       482 +  ) -> List[Tuple[str, Dict[str, Any]]]:
+       483 +      """
+       484 +      Execute multiple tool calls concurrently with enhanced ReAct integration.
+       485 +      
+       486 +      Extends existing parallel execution with ReAct-specific features like
+       487 +      dependency management, result correlation, and streaming updates.
+       488 +      
+       489 +      Args:
+       490 +          tool_calls: List of tool calls to execute in parallel
+       491 +          available_tools: Dictionary of available tool implementations
+       492 +          max_concurrent: Maximum number of concurrent tool executions
+       493 +          timeout_per_tool: Timeout in seconds for each individual tool
+       494 +          retry_failed: Whether to retry failed tool calls once
+       495 +          
+       496 +      Returns:
+       497 +          List of tuples containing (tool_call_id, execution_result)
+       498 +          
+       499 +      Raises:
+       500 +          ToolExecutionError: If critical tool execution fails
+       501 +          TimeoutError: If tool execution exceeds timeout
+       502 +      """
+       503 +      pass
+       504 +  
+       505 +  2. **tool_call_validator()**
+       506 +  ```python
+       507 +  from typing import List, Dict, Any, Optional, Set
+       508 +  from dataclasses import dataclass
+       509 +  
+       510 +  @dataclass
+       511 +  class ToolValidationError:
+       512 +      tool_name: str
+       513 +      error_type: str
+       514 +      message: str
+       515 +      suggested_fix: Optional[str] = None
+       516 +  
+       517 +  def tool_call_validator(
+       518 +      tool_calls: List[Dict[str, Any]],
+       519 +      tool_schemas: Dict[str, Dict[str, Any]],
+       520 +      security_policies: Optional[Dict[str, Any]] = None,
+       521 +      user_permissions: Optional[Set[str]] = None
+       522 +  ) -> Tuple[List[Dict[str, Any]], List[ToolValidationError]]:
+       523 +      """
+       524 +      Validate tool calls before execution with comprehensive checks.
+       525 +      
+       526 +      Performs parameter validation, security checks, permission verification,
+       527 +      and schema compliance. Filters out invalid calls and provides detailed
+       528 +      error information for debugging.
+       529 +      
+       530 +      Args:
+       531 +          tool_calls: List of tool calls from LLM to validate
+       532 +          tool_schemas: Dictionary mapping tool names to their JSON schemas
+       533 +          security_policies: Optional security constraints for tool execution
+       534 +          user_permissions: Optional set of permissions for the current user
+       535 +          
+       536 +      Returns:
+       537 +          Tuple of (valid tool calls list, validation errors list)
+       538 +          
+       539 +      Raises:
+       540 +          SchemaValidationError: If tool schema is malformed
+       541 +          SecurityViolationError: If tool call violates security policy
+       542 +      """
+       543 +      pass
+       544 +  
+       545 +  3. **tool_result_processor()**
+       546 +  ```python
+       547 +  from typing import Dict, Any, List, Optional, Union
+       548 +  from enum import Enum
+       549 +  
+       550 +  class ResultFormat(Enum):
+       551 +      RAW = "raw"
+       552 +      MARKDOWN = "markdown"
+       553 +      JSON = "json"
+       554 +      SUMMARY = "summary"
+       555 +  
+       556 +  def tool_result_processor(
+       557 +      tool_results: List[Dict[str, Any]],
+       558 +      format_preference: ResultFormat = ResultFormat.MARKDOWN,
+       559 +      max_content_length: int = 2000,
+       560 +      include_metadata: bool = True,
+       561 +      correlation_map: Optional[Dict[str, str]] = None
+       562 +  ) -> List[Dict[str, Any]]:
+       563 +      """
+       564 +      Process and format tool execution results for LLM consumption.
+       565 +      
+       566 +      Transforms raw tool outputs into structured format suitable for
+       567 +      feeding back to the LLM in ReAct loop. Handles content truncation,
+       568 +      error formatting, and result correlation.
+       569 +      
+       570 +      Args:
+       571 +          tool_results: List of raw tool execution results
+       572 +          format_preference: Desired output format for tool results
+       573 +          max_content_length: Maximum length for tool result content
+       574 +          include_metadata: Whether to include execution metadata
+       575 +          correlation_map: Optional mapping of tool calls to original requests
+       576 +          
+       577 +      Returns:
+       578 +          List of processed tool results ready for LLM context
+       579 +          
+       580 +      Raises:
+       581 +          ProcessingError: If result processing fails
+       582 +          FormatError: If result formatting is invalid
+       583 +      """
+       584 +      pass
+       585 +  
+       586 +  4. **interrupt_handler()**
+       587 +  ```python
+       588 +  from typing import Dict, Any, Optional, AsyncGenerator, Callable
+       589 +  from enum import Enum
+       590 +  import asyncio
+       591 +  
+       592 +  class InterruptReason(Enum):
+       593 +      OAUTH_FLOW = "oauth_flow"
+       594 +      USER_CONFIRMATION = "user_confirmation"
+       595 +      PERMISSION_REQUEST = "permission_request"
+       596 +      ERROR_RECOVERY = "error_recovery"
+       597 +      RATE_LIMIT = "rate_limit"
+       598 +  
+       599 +  async def interrupt_handler(
+       600 +      interrupt_reason: InterruptReason,
+       601 +      context_data: Dict[str, Any],
+       602 +      callback_url: Optional[str] = None,
+       603 +      timeout_seconds: int = 300,
+       604 +      notification_callback: Optional[Callable] = None
+       605 +  ) -> AsyncGenerator[Dict[str, Any], None]:
+       606 +      """
+       607 +      Handle OAuth flows, user input requests, and other execution interrupts.
+       608 +      
+       609 +      Manages complex interrupt scenarios that require external interaction
+       610 +      or user intervention. Provides status updates and handles timeout
+       611 +      scenarios gracefully.
+       612 +      
+       613 +      Args:
+       614 +          interrupt_reason: Type of interrupt requiring handling
+       615 +          context_data: Relevant context and state data for the interrupt
+       616 +          callback_url: Optional URL for external callback handling
+       617 +          timeout_seconds: Maximum time to wait for interrupt resolution
+       618 +          notification_callback: Optional function to call for status updates
+       619 +          
+       620 +      Yields:
+       621 +          Status updates and progress information during interrupt handling
+       622 +          
+       623 +      Returns:
+       624 +          Final resolution data when interrupt is successfully handled
+       625 +          
+       626 +      Raises:
+       627 +          InterruptTimeoutError: If interrupt isn't resolved within timeout
+       628 +          InterruptHandlingError: If interrupt handling fails
+       629 +      """
+       630 +      pass
+       631 +  
+       632    ## Integration with Existing Code
+       633    
+       634    ### Reuse Existing Components:
+
+⏺ Update Todos
+  ⎿  ☒ Add type annotations and docstrings for build_agent_graph function        
+     ☒ Add type annotations and docstrings for render_persona function
+     ☒ Add type annotations and docstrings for retrieve_knowledge function
+     ☒ Add type annotations and docstrings for pre_retrieve_tools function
+     ☒ Add type annotations and docstrings for process_interrupts function
+     ☒ Add type annotations and docstrings for manage_context_window function
+     ☒ Add type annotations and docstrings for handle_checkpointing function
+     ☒ Add type annotations and docstrings for validate_tool_calls function
+     ☒ Add type annotations and docstrings for format_streaming_response function
+     ☒ Add type annotations and docstrings for track_usage_metrics function
+     ☒ Add type annotations and docstrings for enhanced tool management functions
+
+⏺ I've successfully enhanced the Python version plan by adding comprehensive type annotations,
+  parameter lists, return values, and detailed docstrings for all functions in the "Key
+  functions to implement" section. The enhancements include:
+
+  Core Functions (10 functions):
+  - build_agent_graph() - Creates execution flow with proper type definitions
+  - render_persona() - Template rendering with context variables
+  - retrieve_knowledge() - RAG retrieval with similarity scoring
+  - pre_retrieve_tools() - Semantic tool filtering and selection
+  - process_interrupts() - Async interrupt handling with timeouts
+  - manage_context_window() - Token management with compression
+  - handle_checkpointing() - State persistence with multiple backends
+  - validate_tool_calls() - Schema validation with auto-correction
+  - format_streaming_response() - Multi-format response processing
+  - track_usage_metrics() - Comprehensive usage tracking
+
+  Enhanced Tool Management (4 functions):
+  - parallel_tool_executor() - Concurrent execution with ReAct integration
+  - tool_call_validator() - Security and permission validation
+  - tool_result_processor() - Result formatting for LLM consumption
+  - interrupt_handler() - OAuth and user interaction management
+
+  Each function now includes:
+  - Complete type annotations using typing module
+  - Detailed parameter descriptions with types
+  - Clear return value specifications
+  - Comprehensive docstrings following Python standards
+  - Proper exception documentation
+  - Usage examples where relevant
+
+  The enhanced specifications provide a solid foundation for implementing the Python agent
+  execution framework with production-ready code quality.
+
+> Please exapand the Implementation Strategy section to show which functions should be 
+  implemented in the phase and how the phase outcome should be tested.
+
+⏺ Update Todos
+  ⎿  ☐ Expand Phase 1 with specific functions and testing strategy
+     ☐ Expand Phase 2 with specific functions and testing strategy
+     ☐ Expand Phase 3 with specific functions and testing strategy
+
+⏺ Update Todos
+  ⎿  ☐ Expand Phase 1 with specific functions and testing strategy
+     ☐ Expand Phase 2 with specific functions and testing strategy
+     ☐ Expand Phase 3 with specific functions and testing strategy
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 252 additions and 13 removals                     
+       647    
+       648    ## Implementation Strategy
+       649    
+       650 -  ### Phase 1: Core Loop
+       650 +  ### Phase 1: Core Loop Foundation (Weeks 1-2)
+       651    
+       652 -  1. Implement basic AgentRunner with ReAct pattern
+       653 -  2. Create AgentState management
+       654 -  3. Basic tool calling integration
+       652 +  **Objective**: Establish basic ReAct agent execution with tool calling 
+     capabilities
+       653    
+       654 -  ### Phase 2: Advanced Features
+       654 +  **Functions to Implement**:
+       655 +  1. **AgentState class** (`agent_state.py`)
+       656 +     - Message history management
+       657 +     - Context tracking
+       658 +     - Basic state serialization
+       659    
+       660 -  1. Knowledge retrieval integration
+       661 -  2. Streaming response handling
+       662 -  3. Context window management
+       660 +  2. **AgentRunner class** (`agent_runner.py`)
+       661 +     - `stream_execute()` method
+       662 +     - `_execute_react_loop()` core loop
+       663 +     - `_should_use_tools()` decision logic
+       664    
+       665 -  ### Phase 3: Production Features
+       665 +  3. **ReActAgent class** (`react_agent.py`)
+       666 +     - `execute_with_tools()` main execution
+       667 +     - `_process_llm_response()` response parsing
+       668 +     - `_execute_tool_calls()` basic tool execution
+       669    
+       670 -  1. Checkpointing and resumable execution
+       671 -  2. Interrupt handling (OAuth, user input)
+       672 -  3. Usage tracking and metrics
+       673 -  4. Error handling and retry logic
+       670 +  4. **validate_tool_calls()** (`tool_validation.py`)
+       671 +     - Basic parameter validation
+       672 +     - Schema compliance checking
+       673 +     - Simple error reporting
+       674    
+       675 +  5. **MessageProcessor class** (`message_processor.py`)
+       676 +     - `process_function_call()` handling
+       677 +     - `process_tool_response()` processing
+       678 +     - `process_model_answer()` text responses
+       679 +  
+       680 +  **Phase 1 Deliverables**:
+       681 +  - Working ReAct loop with LLM and tools
+       682 +  - Basic conversation state management
+       683 +  - Simple tool call validation
+       684 +  - Synchronous tool execution
+       685 +  - Plain text response formatting
+       686 +  
+       687 +  **Testing Strategy**:
+       688 +  ```python
+       689 +  # Unit Tests
+       690 +  test_agent_state_management()           # State creation, updates, serialization
+       691 +  test_basic_tool_call_validation()       # Schema validation, parameter checking
+       692 +  test_react_loop_execution()             # End-to-end loop with mock LLM
+       693 +  test_message_processing()               # Event handling and message routing
+       694 +  
+       695 +  # Integration Tests  
+       696 +  test_single_tool_execution()            # Execute one tool successfully
+       697 +  test_multi_turn_conversation()          # Multiple user inputs with memory
+       698 +  test_tool_call_error_handling()         # Invalid tool calls and recovery
+       699 +  test_llm_response_parsing()             # Parse function calls from LLM
+       700 +  
+       701 +  # End-to-End Tests
+       702 +  test_simple_calculator_agent()          # Agent with math tools
+       703 +  test_weather_query_agent()              # Agent with API tools
+       704 +  test_conversation_continuity()          # Multi-turn with context
+       705 +  
+       706 +  # Success Criteria
+       707 +  - Agent completes 10+ tool calls successfully
+       708 +  - Conversation state persists across turns  
+       709 +  - Invalid tool calls are rejected gracefully
+       710 +  - Response time < 5 seconds for simple queries
+       711 +  ```
+       712 +  
+       713 +  ### Phase 2: Advanced Features (Weeks 3-4)
+       714 +  
+       715 +  **Objective**: Add streaming, knowledge retrieval, and context management
+       716 +  
+       717 +  **Functions to Implement**:
+       718 +  1. **retrieve_knowledge()** (`knowledge_retriever.py`)
+       719 +     - Vector similarity search
+       720 +     - Document ranking and selection
+       721 +     - Multiple knowledge source support
+       722 +  
+       723 +  2. **KnowledgeRetriever class** (`knowledge_retriever.py`)
+       724 +     - `retrieve()` async search
+       725 +     - `pack_knowledge_context()` formatting
+       726 +  
+       727 +  3. **format_streaming_response()** (`response_formatter.py`)
+       728 +     - Real-time response streaming
+       729 +     - Multiple output formats (markdown, JSON)
+       730 +     - Metadata inclusion
+       731 +  
+       732 +  4. **manage_context_window()** (`context_manager.py`)
+       733 +     - Token counting and limits
+       734 +     - Message truncation strategies
+       735 +     - Context compression
+       736 +  
+       737 +  5. **parallel_tool_executor()** (enhance existing)
+       738 +     - Concurrent tool execution
+       739 +     - Dependency management
+       740 +     - Result correlation
+       741 +  
+       742 +  6. **tool_result_processor()** (`tool_processor.py`)
+       743 +     - Result formatting for LLM
+       744 +     - Content truncation
+       745 +     - Error handling
+       746 +  
+       747 +  **Phase 2 Deliverables**:
+       748 +  - Streaming responses with real-time updates
+       749 +  - RAG knowledge integration
+       750 +  - Parallel tool execution
+       751 +  - Context window management
+       752 +  - Enhanced response formatting
+       753 +  
+       754 +  **Testing Strategy**:
+       755 +  ```python
+       756 +  # Unit Tests
+       757 +  test_knowledge_retrieval()              # Vector search and ranking
+       758 +  test_context_window_management()        # Token limits and truncation
+       759 +  test_streaming_response_format()        # Multiple format outputs
+       760 +  test_parallel_tool_execution()          # Concurrent execution
+       761 +  test_tool_result_processing()           # Result formatting
+       762 +  
+       763 +  # Integration Tests
+       764 +  test_rag_enhanced_responses()           # Knowledge + LLM integration
+       765 +  test_streaming_with_tools()             # Real-time tool execution
+       766 +  test_context_overflow_handling()        # Large conversation management
+       767 +  test_parallel_api_calls()               # Multiple simultaneous tools
+       768 +  test_knowledge_source_failover()        # Multiple KB handling
+       769 +  
+       770 +  # Performance Tests  
+       771 +  test_streaming_latency()                # < 200ms first token
+       772 +  test_parallel_execution_speed()         # 3x faster than sequential
+       773 +  test_knowledge_retrieval_speed()        # < 1s for query results
+       774 +  test_memory_usage_scaling()             # Stable with long conversations
+       775 +  
+       776 +  # Success Criteria
+       777 +  - Streaming responses with < 200ms latency
+       778 +  - Knowledge retrieval in < 1 second
+       779 +  - Parallel tools 3x faster than sequential
+       780 +  - Context window never exceeded
+       781 +  - Memory usage stable over 100+ turns
+       782 +  ```
+       783 +  
+       784 +  ### Phase 3: Production Features (Weeks 5-6)
+       785 +  
+       786 +  **Objective**: Add enterprise-grade features for production deployment
+       787 +  
+       788 +  **Functions to Implement**:
+       789 +  1. **handle_checkpointing()** (`checkpoint_manager.py`)
+       790 +     - State persistence to Redis/Database
+       791 +     - Resumable execution
+       792 +     - Incremental updates
+       793 +  
+       794 +  2. **process_interrupts()** (`interrupt_handler.py`)
+       795 +     - OAuth flow management
+       796 +     - User confirmation dialogs
+       797 +     - Error recovery workflows
+       798 +  
+       799 +  3. **interrupt_handler()** (`interrupt_handler.py`)
+       800 +     - Timeout management
+       801 +     - Callback URL handling
+       802 +     - Status notifications
+       803 +  
+       804 +  4. **track_usage_metrics()** (`metrics_tracker.py`)
+       805 +     - Token consumption tracking
+       806 +     - Cost calculation
+       807 +     - Performance metrics
+       808 +  
+       809 +  5. **build_agent_graph()** (`agent_builder.py`)
+       810 +     - Execution flow optimization
+       811 +     - Dependency resolution
+       812 +     - Node scheduling
+       813 +  
+       814 +  6. **render_persona()** (`persona_renderer.py`)
+       815 +     - Template engine integration
+       816 +     - Dynamic context injection
+       817 +     - Persona customization
+       818 +  
+       819 +  7. **pre_retrieve_tools()** (`tool_selector.py`)
+       820 +     - Semantic tool matching
+       821 +     - Query-based filtering
+       822 +     - Tool relevance scoring
+       823 +  
+       824 +  8. **tool_call_validator()** (enhance existing)
+       825 +     - Security policy enforcement
+       826 +     - Permission checking
+       827 +     - Advanced validation rules
+       828 +  
+       829 +  **Phase 3 Deliverables**:
+       830 +  - Checkpointing and resumable execution
+       831 +  - Complete interrupt handling system
+       832 +  - Usage tracking and cost monitoring
+       833 +  - Advanced tool selection and validation
+       834 +  - Persona and prompt templating
+       835 +  - Production monitoring and logging
+       836 +  
+       837 +  **Testing Strategy**:
+       838 +  ```python
+       839 +  # Unit Tests
+       840 +  test_checkpoint_save_restore()          # State persistence accuracy
+       841 +  test_interrupt_timeout_handling()       # Timeout scenarios
+       842 +  test_usage_metrics_calculation()        # Token and cost tracking
+       843 +  test_persona_template_rendering()       # Dynamic prompt generation
+       844 +  test_tool_selection_relevance()         # Semantic tool matching
+       845 +  test_security_policy_enforcement()      # Permission validation
+       846 +  
+       847 +  # Integration Tests
+       848 +  test_resumable_execution_flow()         # Checkpoint -> restore -> continue
+       849 +  test_oauth_interrupt_flow()             # Full OAuth workflow
+       850 +  test_long_running_agent_stability()     # 24+ hour execution
+       851 +  test_multi_user_permission_isolation()  # User-specific tool access
+       852 +  test_knowledge_persona_integration()    # RAG + persona combination
+       853 +  test_cost_tracking_accuracy()           # Real vs calculated costs
+       854 +  
+       855 +  # Load Tests
+       856 +  test_concurrent_agent_execution()       # 100+ simultaneous agents
+       857 +  test_checkpoint_storage_scaling()       # 10k+ checkpoints
+       858 +  test_metrics_collection_overhead()      # < 5% performance impact
+       859 +  test_interrupt_handling_load()          # Multiple simultaneous interrupts
+       860 +  
+       861 +  # End-to-End Tests
+       862 +  test_production_workflow_simulation()   # Real-world usage patterns
+       863 +  test_disaster_recovery_scenarios()      # System failure and recovery
+       864 +  test_compliance_and_audit_logging()     # Security and compliance requirements
+       865 +  
+       866 +  # Success Criteria  
+       867 +  - 99.9% checkpoint restore success rate
+       868 +  - Interrupt resolution within SLA timeouts
+       869 +  - Usage tracking accuracy within 1%
+       870 +  - Support 1000+ concurrent agent sessions
+       871 +  - Zero data loss during system failures
+       872 +  - Full audit trail for compliance
+       873 +  - < 5% performance overhead for monitoring
+       874 +  ```
+       875 +  
+       876 +  ### Cross-Phase Integration Testing
+       877 +  
+       878 +  **Continuous Integration Tests**:
+       879 +  ```python
+       880 +  # Regression Tests (run after each phase)
+       881 +  test_backward_compatibility()           # Previous features still work
+       882 +  test_performance_regression()           # No performance degradation
+       883 +  test_api_stability()                    # Public interface unchanged
+       884 +  
+       885 +  # System Tests (run weekly)
+       886 +  test_full_stack_integration()          # All components working together
+       887 +  test_real_world_scenarios()            # Customer use case simulation
+       888 +  test_scalability_limits()              # Performance under load
+       889 +  
+       890 +  # Acceptance Tests (run before release)
+       891 +  test_feature_completeness()            # All requirements implemented
+       892 +  test_user_experience_flows()           # End-user workflow validation
+       893 +  test_deployment_procedures()           # Installation and configuration
+       894 +  ```
+       895 +  
+       896 +  **Quality Gates**:
+       897 +  - **Phase 1**: Basic functionality, 90% test coverage, no critical bugs
+       898 +  - **Phase 2**: Performance targets met, streaming works reliably, 95% test 
+     coverage
+           +   
+       899 +  - **Phase 3**: Production ready, security validated, 98% test coverage, load 
+     tested
+       900 +  
+       901 +  **Risk Mitigation**:
+       902 +  - Implement feature flags for gradual rollout
+       903 +  - Maintain fallback to synchronous execution
+       904 +  - Create comprehensive debugging and monitoring
+       905 +  - Document troubleshooting procedures
+       906 +  - Plan rollback strategies for each phase
+       907 +  
+       908    ## Dependencies
+       909    
+       910    - openai - LLM communication
+
+⏺ Update Todos
+  ⎿  ☒ Expand Phase 1 with specific functions and testing strategy
+     ☒ Expand Phase 2 with specific functions and testing strategy
+     ☒ Expand Phase 3 with specific functions and testing strategy
+
+⏺ I've successfully expanded the Implementation Strategy section with detailed phase breakdowns
+  that include:
+
+  Phase 1: Core Loop Foundation (Weeks 1-2)
+
+  - Specific Functions: AgentState, AgentRunner, ReActAgent, validate_tool_calls,
+  MessageProcessor
+  - Deliverables: Basic ReAct loop, conversation state, tool validation, synchronous execution
+  - Testing: Unit tests, integration tests, end-to-end tests with specific success criteria
+  - Success Metrics: 10+ tool calls, < 5s response time, graceful error handling
+
+  Phase 2: Advanced Features (Weeks 3-4)
+
+  - Specific Functions: retrieve_knowledge, format_streaming_response, manage_context_window,
+  parallel_tool_executor, tool_result_processor
+  - Deliverables: Streaming responses, RAG integration, parallel execution, context management
+  - Testing: Performance tests, integration tests, load testing
+  - Success Metrics: < 200ms streaming latency, < 1s knowledge retrieval, 3x parallel speedup
+
+  Phase 3: Production Features (Weeks 5-6)
+
+  - Specific Functions: handle_checkpointing, process_interrupts, track_usage_metrics,
+  build_agent_graph, render_persona, pre_retrieve_tools
+  - Deliverables: Checkpointing, interrupts, usage tracking, advanced validation, templating
+  - Testing: Load tests, disaster recovery, compliance testing
+  - Success Metrics: 99.9% checkpoint success, 1000+ concurrent sessions, < 5% monitoring
+  overhead
+
+  Additional Enhancements:
+
+  - Cross-Phase Integration Testing: Regression, system, and acceptance tests
+  - Quality Gates: Progressive test coverage requirements (90% → 95% → 98%)
+  - Risk Mitigation: Feature flags, fallbacks, monitoring, rollback strategies
+
+  Each phase now has clear objectives, specific function implementations, comprehensive testing
+  strategies, and measurable success criteria for validation.
+
+> Please create a project file structure FOR EACH PHASE based on the above analysis
+
+⏺ Update Todos
+  ⎿  ☐ Create Phase 1 project file structure
+     ☐ Create Phase 2 project file structure
+     ☐ Create Phase 3 project file structure
+
+⏺ Update Todos
+  ⎿  ☐ Create Phase 1 project file structure
+     ☐ Create Phase 2 project file structure
+     ☐ Create Phase 3 project file structure
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 306 additions                                     
+        917    
+        918    This implementation will provide a production-ready Python agent system following 
+              the ReAct pattern, with full streaming support, tool calling, and context 
+              management capabilities comparable to the Go implementation in Coze Studio.
+        919    
+        920 +  ## Project File Structure by Phase
+        921    
+        922 +  ### Phase 1: Core Loop Foundation
+        923 +  
+        924 +  ```
+        925 +  python-agent/
+        926 +  ├── pyproject.toml                    # Project configuration and dependencies
+        927 +  ├── README.md                         # Basic setup and usage instructions
+        928 +  ├── .gitignore                        # Python standard gitignore
+        929 +  ├── .github/
+        930 +  │   └── workflows/
+        931 +  │       └── ci.yml                    # GitHub Actions for testing
+        932 +  │
+        933 +  ├── src/
+        934 +  │   └── coze_agent/
+        935 +  │       ├── __init__.py               # Package initialization
+        936 +  │       ├── core/
+        937 +  │       │   ├── __init__.py
+        938 +  │       │   ├── agent_state.py        # AgentState class for conversation context
+        939 +  │       │   ├── agent_runner.py       # Main AgentRunner execution engine
+        940 +  │       │   ├── react_agent.py        # ReAct pattern implementation
+        941 +  │       │   └── message_processor.py  # Event and message processing
+        942 +  │       │
+        943 +  │       ├── tools/
+        944 +  │       │   ├── __init__.py
+        945 +  │       │   ├── tool_validation.py    # validate_tool_calls() function
+        946 +  │       │   └── base_tool.py          # Base tool interface
+        947 +  │       │
+        948 +  │       ├── events/
+        949 +  │       │   ├── __init__.py
+        950 +  │       │   └── agent_events.py       # Event types and data structures
+        951 +  │       │
+        952 +  │       └── utils/
+        953 +  │           ├── __init__.py
+        954 +  │           ├── logging.py            # Logging configuration
+        955 +  │           └── exceptions.py         # Custom exception classes
+        956 +  │
+        957 +  ├── tests/
+        958 +  │   ├── __init__.py
+        959 +  │   ├── conftest.py                   # Pytest configuration and fixtures
+        960 +  │   ├── unit/
+        961 +  │   │   ├── __init__.py
+        962 +  │   │   ├── test_agent_state.py       # AgentState unit tests
+        963 +  │   │   ├── test_agent_runner.py      # AgentRunner unit tests
+        964 +  │   │   ├── test_react_agent.py       # ReAct agent unit tests
+        965 +  │   │   ├── test_message_processor.py # Message processing tests
+        966 +  │   │   └── test_tool_validation.py   # Tool validation tests
+        967 +  │   │
+        968 +  │   ├── integration/
+        969 +  │   │   ├── __init__.py
+        970 +  │   │   ├── test_tool_execution.py    # Single tool execution tests
+        971 +  │   │   ├── test_conversation.py      # Multi-turn conversation tests
+        972 +  │   │   └── test_error_handling.py    # Error recovery tests
+        973 +  │   │
+        974 +  │   ├── e2e/
+        975 +  │   │   ├── __init__.py
+        976 +  │   │   ├── test_calculator_agent.py  # Calculator agent end-to-end
+        977 +  │   │   └── test_weather_agent.py     # Weather query agent end-to-end
+        978 +  │   │
+        979 +  │   └── fixtures/
+        980 +  │       ├── mock_llm_responses.json   # Mock LLM response data
+        981 +  │       ├── sample_tools.json         # Sample tool definitions
+        982 +  │       └── test_conversations.json   # Test conversation data
+        983 +  │
+        984 +  ├── examples/
+        985 +  │   ├── simple_calculator.py          # Basic calculator agent example
+        986 +  │   ├── weather_query.py              # Weather API agent example
+        987 +  │   └── chat_bot.py                   # Simple chatbot implementation
+        988 +  │
+        989 +  └── docs/
+        990 +      ├── phase1_setup.md               # Phase 1 setup instructions
+        991 +      ├── api_reference.md              # API documentation
+        992 +      └── development_guide.md          # Development guidelines
+        993 +  ```
+        994 +  
+        995 +  ### Phase 2: Advanced Features
+        996 +  
+        997 +  ```
+        998 +  python-agent/  (extends Phase 1 structure)
+        999 +  ├── src/
+       1000 +  │   └── coze_agent/
+       1001 +  │       ├── knowledge/
+       1002 +  │       │   ├── __init__.py
+       1003 +  │       │   ├── knowledge_retriever.py    # retrieve_knowledge() and 
+            + KnowledgeRetriever
+       1004 +  │       │   ├── document_processor.py     # Document processing utilities
+       1005 +  │       │   └── vector_store.py           # Vector database integration
+       1006 +  │       │
+       1007 +  │       ├── streaming/
+       1008 +  │       │   ├── __init__.py
+       1009 +  │       │   ├── response_formatter.py     # format_streaming_response()
+       1010 +  │       │   ├── stream_processor.py       # Streaming event processing
+       1011 +  │       │   └── websocket_handler.py      # WebSocket streaming support
+       1012 +  │       │
+       1013 +  │       ├── context/
+       1014 +  │       │   ├── __init__.py
+       1015 +  │       │   ├── context_manager.py        # manage_context_window()
+       1016 +  │       │   ├── token_counter.py          # Token counting utilities
+       1017 +  │       │   └── message_compressor.py     # Message compression logic
+       1018 +  │       │
+       1019 +  │       ├── tools/
+       1020 +  │       │   ├── tool_executor.py          # Enhanced parallel_tool_executor()
+       1021 +  │       │   ├── tool_processor.py         # tool_result_processor()
+       1022 +  │       │   └── tool_registry.py          # Tool discovery and management
+       1023 +  │       │
+       1024 +  │       └── llm/
+       1025 +  │           ├── __init__.py
+       1026 +  │           ├── openai_client.py          # OpenAI API integration
+       1027 +  │           ├── model_config.py           # Model configuration management
+       1028 +  │           └── response_parser.py        # LLM response parsing
+       1029 +  │
+       1030 +  ├── tests/
+       1031 +  │   ├── unit/
+       1032 +  │   │   ├── test_knowledge_retrieval.py   # Knowledge retrieval tests
+       1033 +  │   │   ├── test_context_management.py    # Context window tests
+       1034 +  │   │   ├── test_streaming_format.py      # Streaming format tests
+       1035 +  │   │   ├── test_tool_execution.py        # Parallel tool execution tests
+       1036 +  │   │   └── test_tool_processing.py       # Tool result processing tests
+       1037 +  │   │
+       1038 +  │   ├── integration/
+       1039 +  │   │   ├── test_rag_integration.py       # RAG + LLM integration
+       1040 +  │   │   ├── test_streaming_tools.py       # Streaming + tools
+       1041 +  │   │   ├── test_context_overflow.py      # Large conversation handling
+       1042 +  │   │   ├── test_parallel_calls.py        # Multiple simultaneous tools
+       1043 +  │   │   └── test_knowledge_failover.py    # Multiple KB handling
+       1044 +  │   │
+       1045 +  │   ├── performance/
+       1046 +  │   │   ├── __init__.py
+       1047 +  │   │   ├── test_streaming_latency.py     # Streaming performance tests
+       1048 +  │   │   ├── test_parallel_speed.py        # Parallel execution benchmarks
+       1049 +  │   │   ├── test_knowledge_speed.py       # Knowledge retrieval benchmarks
+       1050 +  │   │   └── test_memory_usage.py          # Memory usage monitoring
+       1051 +  │   │
+       1052 +  │   └── fixtures/
+       1053 +  │       ├── knowledge_documents/          # Sample knowledge base documents
+       1054 +  │       ├── streaming_responses.json      # Sample streaming responses
+       1055 +  │       └── performance_baselines.json   # Performance benchmark data
+       1056 +  │
+       1057 +  ├── examples/
+       1058 +  │   ├── rag_chatbot.py                    # RAG-enabled chatbot
+       1059 +  │   ├── streaming_agent.py                # Real-time streaming agent
+       1060 +  │   ├── parallel_tools_demo.py            # Parallel tool execution demo
+       1061 +  │   └── context_management_demo.py        # Context window management demo
+       1062 +  │
+       1063 +  ├── config/
+       1064 +  │   ├── knowledge_sources.yaml           # Knowledge base configurations
+       1065 +  │   ├── model_settings.yaml              # LLM model configurations
+       1066 +  │   └── streaming_config.yaml            # Streaming parameters
+       1067 +  │
+       1068 +  └── docs/
+       1069 +      ├── phase2_setup.md                   # Phase 2 setup instructions
+       1070 +      ├── streaming_guide.md                # Streaming implementation guide
+       1071 +      ├── knowledge_integration.md          # RAG integration guide
+       1072 +      └── performance_tuning.md             # Performance optimization guide
+       1073 +  ```
+       1074 +  
+       1075 +  ### Phase 3: Production Features
+       1076 +  
+       1077 +  ```
+       1078 +  python-agent/  (extends Phase 2 structure)
+       1079 +  ├── src/
+       1080 +  │   └── coze_agent/
+       1081 +  │       ├── checkpoint/
+       1082 +  │       │   ├── __init__.py
+       1083 +  │       │   ├── checkpoint_manager.py     # handle_checkpointing()
+       1084 +  │       │   ├── redis_backend.py          # Redis storage backend
+       1085 +  │       │   ├── file_backend.py           # File system backend
+       1086 +  │       │   └── database_backend.py       # Database storage backend
+       1087 +  │       │
+       1088 +  │       ├── interrupts/
+       1089 +  │       │   ├── __init__.py
+       1090 +  │       │   ├── interrupt_processor.py    # process_interrupts()
+       1091 +  │       │   ├── interrupt_handler.py      # interrupt_handler()
+       1092 +  │       │   ├── oauth_handler.py          # OAuth flow management
+       1093 +  │       │   └── user_input_handler.py     # User confirmation dialogs
+       1094 +  │       │
+       1095 +  │       ├── metrics/
+       1096 +  │       │   ├── __init__.py
+       1097 +  │       │   ├── metrics_tracker.py        # track_usage_metrics()
+       1098 +  │       │   ├── cost_calculator.py        # Token cost calculations
+       1099 +  │       │   ├── performance_monitor.py    # Performance metrics
+       1100 +  │       │   └── usage_exporter.py         # Metrics export utilities
+       1101 +  │       │
+       1102 +  │       ├── graph/
+       1103 +  │       │   ├── __init__.py
+       1104 +  │       │   ├── agent_builder.py          # build_agent_graph()
+       1105 +  │       │   ├── execution_graph.py        # Graph execution engine
+       1106 +  │       │   ├── node_scheduler.py         # Node scheduling logic
+       1107 +  │       │   └── dependency_resolver.py    # Dependency management
+       1108 +  │       │
+       1109 +  │       ├── persona/
+       1110 +  │       │   ├── __init__.py
+       1111 +  │       │   ├── persona_renderer.py       # render_persona()
+       1112 +  │       │   ├── template_engine.py        # Template processing
+       1113 +  │       │   └── context_injector.py       # Dynamic context injection
+       1114 +  │       │
+       1115 +  │       ├── security/
+       1116 +  │       │   ├── __init__.py
+       1117 +  │       │   ├── policy_enforcer.py        # Security policy enforcement
+       1118 +  │       │   ├── permission_manager.py     # User permission management
+       1119 +  │       │   └── audit_logger.py           # Security audit logging
+       1120 +  │       │
+       1121 +  │       ├── tools/
+       1122 +  │       │   ├── tool_selector.py          # pre_retrieve_tools()
+       1123 +  │       │   ├── semantic_matcher.py       # Tool semantic matching
+       1124 +  │       │   └── advanced_validator.py     # Enhanced tool_call_validator()
+       1125 +  │       │
+       1126 +  │       └── monitoring/
+       1127 +  │           ├── __init__.py
+       1128 +  │           ├── health_checker.py         # System health monitoring
+       1129 +  │           ├── alert_manager.py          # Alert and notification system
+       1130 +  │           └── dashboard_exporter.py     # Dashboard metrics export
+       1131 +  │
+       1132 +  ├── tests/
+       1133 +  │   ├── unit/
+       1134 +  │   │   ├── test_checkpointing.py         # Checkpoint save/restore tests
+       1135 +  │   │   ├── test_interrupt_handling.py    # Interrupt timeout tests
+       1136 +  │   │   ├── test_usage_metrics.py         # Metrics calculation tests
+       1137 +  │   │   ├── test_persona_rendering.py     # Template rendering tests
+       1138 +  │   │   ├── test_tool_selection.py        # Tool selection tests
+       1139 +  │   │   └── test_security_policies.py     # Security policy tests
+       1140 +  │   │
+       1141 +  │   ├── integration/
+       1142 +  │   │   ├── test_resumable_execution.py   # Checkpoint -> restore flow
+       1143 +  │   │   ├── test_oauth_flow.py            # OAuth workflow tests
+       1144 +  │   │   ├── test_agent_stability.py       # Long-running stability tests
+       1145 +  │   │   ├── test_permission_isolation.py  # User permission tests
+       1146 +  │   │   ├── test_persona_knowledge.py     # Persona + RAG integration
+       1147 +  │   │   └── test_cost_tracking.py         # Cost accuracy tests
+       1148 +  │   │
+       1149 +  │   ├── load/
+       1150 +  │   │   ├── __init__.py
+       1151 +  │   │   ├── test_concurrent_agents.py     # Concurrent execution tests  
+       1152 +  │   │   ├── test_checkpoint_scaling.py    # Checkpoint storage scaling
+       1153 +  │   │   ├── test_metrics_overhead.py      # Metrics collection impact
+       1154 +  │   │   └── test_interrupt_load.py        # Multiple interrupt handling
+       1155 +  │   │
+       1156 +  │   ├── e2e/
+       1157 +  │   │   ├── test_production_workflow.py   # Real-world usage simulation
+       1158 +  │   │   ├── test_disaster_recovery.py     # System failure scenarios
+       1159 +  │   │   └── test_compliance_audit.py      # Security compliance tests
+       1160 +  │   │
+       1161 +  │   └── fixtures/
+       1162 +  │       ├── checkpoint_data/              # Sample checkpoint data
+       1163 +  │       ├── interrupt_scenarios.json      # Interrupt test scenarios
+       1164 +  │       ├── security_policies.yaml        # Test security policies
+       1165 +  │       └── production_workloads.json     # Production test workloads
+       1166 +  │
+       1167 +  ├── examples/
+       1168 +  │   ├── production_agent.py              # Full-featured production agent
+       1169 +  │   ├── resumable_workflow.py            # Checkpointing example
+       1170 +  │   ├── oauth_integration.py             # OAuth flow example
+       1171 +  │   ├── multi_user_agent.py              # Multi-user permission demo
+       1172 +  │   └── enterprise_chatbot.py            # Enterprise-grade chatbot
+       1173 +  │
+       1174 +  ├── config/
+       1175 +  │   ├── production.yaml                  # Production configuration
+       1176 +  │   ├── security_policies.yaml          # Security policy definitions
+       1177 +  │   ├── checkpoint_backends.yaml         # Storage backend configs
+       1178 +  │   ├── monitoring_config.yaml           # Monitoring and alerting
+       1179 +  │   └── deployment/
+       1180 +  │       ├── docker-compose.yml           # Docker deployment
+       1181 +  │       ├── kubernetes/                  # Kubernetes manifests
+       1182 +  │       └── terraform/                   # Infrastructure as code
+       1183 +  │
+       1184 +  ├── scripts/
+       1185 +  │   ├── setup_production.py              # Production setup script
+       1186 +  │   ├── migrate_checkpoints.py           # Checkpoint migration utility
+       1187 +  │   ├── performance_benchmark.py         # Performance benchmarking
+       1188 +  │   └── security_audit.py                # Security audit script
+       1189 +  │
+       1190 +  └── docs/
+       1191 +      ├── phase3_setup.md                  # Phase 3 setup instructions
+       1192 +      ├── production_deployment.md         # Production deployment guide
+       1193 +      ├── security_guide.md                # Security configuration guide
+       1194 +      ├── monitoring_guide.md              # Monitoring and alerting guide
+       1195 +      ├── troubleshooting.md               # Common issues and solutions
+       1196 +      └── api/                             # Auto-generated API documentation
+       1197 +          ├── core.md
+       1198 +          ├── tools.md
+       1199 +          ├── knowledge.md
+       1200 +          └── streaming.md
+       1201 +  ```
+       1202 +  
+       1203 +  ## Key File Descriptions by Phase
+       1204 +  
+       1205 +  ### Phase 1 Core Files:
+       1206 +  - **`agent_state.py`**: Conversation context and message history management
+       1207 +  - **`agent_runner.py`**: Main execution engine with ReAct loop
+       1208 +  - **`react_agent.py`**: ReAct pattern implementation with tool calling
+       1209 +  - **`message_processor.py`**: Event processing and message routing
+       1210 +  - **`tool_validation.py`**: Basic tool call validation and schema checking
+       1211 +  
+       1212 +  ### Phase 2 Enhancement Files:
+       1213 +  - **`knowledge_retriever.py`**: RAG knowledge retrieval with vector search
+       1214 +  - **`response_formatter.py`**: Real-time streaming response formatting
+       1215 +  - **`context_manager.py`**: Token management and conversation truncation
+       1216 +  - **`tool_executor.py`**: Enhanced parallel tool execution with correlation
+       1217 +  - **`tool_processor.py`**: Tool result processing and formatting
+       1218 +  
+       1219 +  ### Phase 3 Production Files:
+       1220 +  - **`checkpoint_manager.py`**: State persistence with multiple backend support
+       1221 +  - **`interrupt_processor.py`**: OAuth and user interaction handling
+       1222 +  - **`metrics_tracker.py`**: Comprehensive usage and performance tracking
+       1223 +  - **`agent_builder.py`**: Execution graph optimization and scheduling
+       1224 +  - **`persona_renderer.py`**: Dynamic persona and prompt templating
+       1225 +  - **`tool_selector.py`**: Semantic tool selection and relevance scoring
+       1226 +  
+       1227    ## Coding Standards
+       1228    
+       1229    - **Python 3.11+** required
+
+⏺ Update Todos
+  ⎿  ☒ Create Phase 1 project file structure
+     ☒ Create Phase 2 project file structure
+     ☒ Create Phase 3 project file structure
+
+⏺ I've successfully created comprehensive project file structures for all three phases of the
+  Python agent implementation. Here's what I've added:
+
+  Phase 1: Core Loop Foundation
+
+  - Core Structure: src/coze_agent/ with organized modules (core, tools, events, utils)
+  - Key Files: agent_state.py, agent_runner.py, react_agent.py, message_processor.py,
+  tool_validation.py
+  - Testing: Unit, integration, and e2e tests with fixtures and examples
+  - Documentation: Setup guides and API reference
+
+  Phase 2: Advanced Features
+
+  - New Modules: knowledge/, streaming/, context/, enhanced tools/, llm/
+  - Key Files: knowledge_retriever.py, response_formatter.py, context_manager.py,
+  tool_executor.py
+  - Enhanced Testing: Performance tests, streaming benchmarks, memory monitoring
+  - Configuration: YAML configs for knowledge sources, models, streaming
+
+  Phase 3: Production Features
+
+  - Production Modules: checkpoint/, interrupts/, metrics/, graph/, persona/, security/,
+  monitoring/
+  - Enterprise Files: Multiple storage backends, OAuth handling, usage tracking, security
+  policies
+  - Load Testing: Concurrent execution, scaling tests, disaster recovery
+  - Deployment: Docker, Kubernetes, Terraform infrastructure as code
+
+  Key Design Principles:
+
+  - Incremental Development: Each phase builds on the previous
+  - Modular Architecture: Clear separation of concerns
+  - Comprehensive Testing: Unit → Integration → Performance → Load
+  - Production Ready: Security, monitoring, deployment automation
+  - Documentation: Phase-specific guides and API docs
+
+  The structure follows Python best practices with proper package organization, comprehensive
+  testing strategies, and production deployment considerations.
+
+> │       └── llm/
+  │           ├── __init__.py
+  │           ├── openai_client.py          # OpenAI API integration
+  │           ├── model_config.py           # Model configuration management
+  │           └── response_parser.py        # LLM response parsing\
+  \
+  \
+  │       ├── streaming/
+  │       │   ├── __init__.py
+  │       │   ├── response_formatter.py     # format_streaming_response()
+  │       │   ├── stream_processor.py       # Streaming event processing
+  │       │   └── websocket_handler.py      # WebSocket streaming support
+  │       │
+  │       ├── context/
+  │       │   ├── __init__.py
+  │       │   ├── context_manager.py        # manage_context_window()
+  │       │   ├── token_counter.py          # Token counting utilities
+  │       │   └── message_compressor.py     # Message compression logic\
+  \
+  We should move the above to phase 1, \
+  \
+  ⎿  ⧉ Selected 11 lines from docs/python_version_plan.md in Cursor
+
+⏺ Update Todos
+  ⎿  ☐ Move llm/, streaming/, and context/ modules from Phase 2 to Phase 1
+     ☐ Update Phase 1 structure with additional modules
+     ☐ Remove moved modules from Phase 2 structure
+
+⏺ Update Todos
+  ⎿  ☐ Move llm/, streaming/, and context/ modules from Phase 2 to Phase 1
+     ☐ Update Phase 1 structure with additional modules
+     ☐ Remove moved modules from Phase 2 structure
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 18 additions                          
+       940    │       │   ├── react_agent.py        # ReAct pattern implementation
+       941    │       │   └── message_processor.py  # Event and message processing
+       942    │       │
+       943 +  │       ├── llm/
+       944 +  │       │   ├── __init__.py
+       945 +  │       │   ├── openai_client.py      # OpenAI API integration
+       946 +  │       │   ├── model_config.py       # Model configuration management
+       947 +  │       │   └── response_parser.py    # LLM response parsing
+       948 +  │       │
+       949 +  │       ├── streaming/
+       950 +  │       │   ├── __init__.py
+       951 +  │       │   ├── response_formatter.py # format_streaming_response()
+       952 +  │       │   ├── stream_processor.py   # Streaming event processing
+       953 +  │       │   └── websocket_handler.py  # WebSocket streaming support
+       954 +  │       │
+       955 +  │       ├── context/
+       956 +  │       │   ├── __init__.py
+       957 +  │       │   ├── context_manager.py    # manage_context_window()
+       958 +  │       │   ├── token_counter.py      # Token counting utilities
+       959 +  │       │   └── message_compressor.py # Message compression logic
+       960 +  │       │
+       961    │       ├── tools/
+       962    │       │   ├── __init__.py
+       963    │       │   ├── tool_validation.py    # validate_tool_calls() function
+
+⏺ Update Todos
+  ⎿  ☒ Move llm/, streaming/, and context/ modules from Phase 2 to Phase 1
+     ☐ Update Phase 1 structure with additional modules
+     ☐ Remove moved modules from Phase 2 structure
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 4 additions and 1 removal               
+       981    │   │   ├── test_agent_runner.py      # AgentRunner unit tests
+       982    │   │   ├── test_react_agent.py       # ReAct agent unit tests
+       983    │   │   ├── test_message_processor.py # Message processing tests
+       984 -  │   │   └── test_tool_validation.py   # Tool validation tests
+       984 +  │   │   ├── test_tool_validation.py   # Tool validation tests
+       985 +  │   │   ├── test_llm_client.py        # LLM client integration tests
+       986 +  │   │   ├── test_streaming_format.py  # Streaming response format tests
+       987 +  │   │   └── test_context_management.py # Context window management tests
+       988    │   │
+       989    │   ├── integration/
+       990    │   │   ├── __init__.py
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 3 additions and 1 removal            
+       990    │   │   ├── __init__.py
+       991    │   │   ├── test_tool_execution.py    # Single tool execution tests
+       992    │   │   ├── test_conversation.py      # Multi-turn conversation tests
+       993 -  │   │   └── test_error_handling.py    # Error recovery tests
+       993 +  │   │   ├── test_error_handling.py    # Error recovery tests
+       994 +  │   │   ├── test_streaming_tools.py   # Streaming + tool execution
+       995 +  │   │   └── test_context_overflow.py  # Large conversation handling
+       996    │   │
+       997    │   ├── e2e/
+       998    │   │   ├── __init__.py
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 3 additions and 1 removal              
+       1007    ├── examples/
+       1008    │   ├── simple_calculator.py          # Basic calculator agent example
+       1009    │   ├── weather_query.py              # Weather API agent example
+       1010 -  │   └── chat_bot.py                   # Simple chatbot implementation
+       1010 +  │   ├── chat_bot.py                   # Simple chatbot implementation
+       1011 +  │   ├── streaming_agent.py            # Real-time streaming agent
+       1012 +  │   └── context_aware_bot.py          # Context window management demo
+       1013    │
+       1014    └── docs/
+       1015        ├── phase1_setup.md               # Phase 1 setup instructions
+
+⏺ Update Todos
+  ⎿  ☒ Move llm/, streaming/, and context/ modules from Phase 2 to Phase 1
+     ☒ Update Phase 1 structure with additional modules
+     ☐ Remove moved modules from Phase 2 structure
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 4 additions and 22 removals                   
+       1029    │       │   ├── document_processor.py     # Document processing utilities
+       1030    │       │   └── vector_store.py           # Vector database integration
+       1031    │       │
+       1032 -  │       ├── streaming/
+       1033 -  │       │   ├── __init__.py
+       1034 -  │       │   ├── response_formatter.py     # format_streaming_response()
+       1035 -  │       │   ├── stream_processor.py       # Streaming event processing
+       1036 -  │       │   └── websocket_handler.py      # WebSocket streaming support
+       1037 -  │       │
+       1038 -  │       ├── context/
+       1039 -  │       │   ├── __init__.py
+       1040 -  │       │   ├── context_manager.py        # manage_context_window()
+       1041 -  │       │   ├── token_counter.py          # Token counting utilities
+       1042 -  │       │   └── message_compressor.py     # Message compression logic
+       1043 -  │       │
+       1044 -  │       ├── tools/
+       1045 -  │       │   ├── tool_executor.py          # Enhanced parallel_tool_executor()
+       1046 -  │       │   ├── tool_processor.py         # tool_result_processor()
+       1047 -  │       │   └── tool_registry.py          # Tool discovery and management
+       1048 -  │       │
+       1049 -  │       └── llm/
+       1050 -  │           ├── __init__.py
+       1051 -  │           ├── openai_client.py          # OpenAI API integration
+       1052 -  │           ├── model_config.py           # Model configuration management
+       1053 -  │           └── response_parser.py        # LLM response parsing
+       1032 +  │       └── tools/
+       1033 +  │           ├── tool_executor.py          # Enhanced parallel_tool_executor()
+       1034 +  │           ├── tool_processor.py         # tool_result_processor()
+       1035 +  │           └── tool_registry.py          # Tool discovery and management
+       1036    │
+       1037    ├── tests/
+       1038    │   ├── unit/
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 2 removals                                
+       1037    ├── tests/
+       1038    │   ├── unit/
+       1039    │   │   ├── test_knowledge_retrieval.py   # Knowledge retrieval tests
+       1040 -  │   │   ├── test_context_management.py    # Context window tests
+       1041 -  │   │   ├── test_streaming_format.py      # Streaming format tests
+       1040    │   │   ├── test_tool_execution.py        # Parallel tool execution tests
+       1041    │   │   └── test_tool_processing.py       # Tool result processing tests
+       1042    │   │
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 2 removals                              
+       1042    │   │
+       1043    │   ├── integration/
+       1044    │   │   ├── test_rag_integration.py       # RAG + LLM integration
+       1045 -  │   │   ├── test_streaming_tools.py       # Streaming + tools
+       1046 -  │   │   ├── test_context_overflow.py      # Large conversation handling
+       1045    │   │   ├── test_parallel_calls.py        # Multiple simultaneous tools
+       1046    │   │   └── test_knowledge_failover.py    # Multiple KB handling
+       1047    │   │
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 1 removal                                  
+       1047    │   │
+       1048    │   ├── performance/
+       1049    │   │   ├── __init__.py
+       1050 -  │   │   ├── test_streaming_latency.py     # Streaming performance tests
+       1050    │   │   ├── test_parallel_speed.py        # Parallel execution benchmarks
+       1051    │   │   ├── test_knowledge_speed.py       # Knowledge retrieval benchmarks
+       1052    │   │   └── test_memory_usage.py          # Memory usage monitoring
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 1 removal                                   
+       1053    │   │
+       1054    │   └── fixtures/
+       1055    │       ├── knowledge_documents/          # Sample knowledge base documents
+       1056 -  │       ├── streaming_responses.json      # Sample streaming responses
+       1056    │       └── performance_baselines.json   # Performance benchmark data
+       1057    │
+       1058    ├── examples/
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 1 addition and 3 removals                  
+       1057    │
+       1058    ├── examples/
+       1059    │   ├── rag_chatbot.py                    # RAG-enabled chatbot
+       1060 -  │   ├── streaming_agent.py                # Real-time streaming agent
+       1061 -  │   ├── parallel_tools_demo.py            # Parallel tool execution demo
+       1062 -  │   └── context_management_demo.py        # Context window management demo
+       1060 +  │   └── parallel_tools_demo.py            # Parallel tool execution demo
+       1061    │
+       1062    ├── config/
+       1063    │   ├── knowledge_sources.yaml           # Knowledge base configurations
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 1 addition and 3 removals                
+       1060    │   └── parallel_tools_demo.py            # Parallel tool execution demo
+       1061    │
+       1062    ├── config/
+       1063 -  │   ├── knowledge_sources.yaml           # Knowledge base configurations
+       1064 -  │   ├── model_settings.yaml              # LLM model configurations
+       1065 -  │   └── streaming_config.yaml            # Streaming parameters
+       1063 +  │   └── knowledge_sources.yaml           # Knowledge base configurations
+       1064    │
+       1065    └── docs/
+       1066        ├── phase2_setup.md                   # Phase 2 setup instructions
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 1 removal                                  
+       1064    │
+       1065    └── docs/
+       1066        ├── phase2_setup.md                   # Phase 2 setup instructions
+       1067 -      ├── streaming_guide.md                # Streaming implementation guide
+       1067        ├── knowledge_integration.md          # RAG integration guide
+       1068        └── performance_tuning.md             # Performance optimization guide
+       1069    ```
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 3 additions and 2 removals                  
+       1204    - **`react_agent.py`**: ReAct pattern implementation with tool calling
+       1205    - **`message_processor.py`**: Event processing and message routing
+       1206    - **`tool_validation.py`**: Basic tool call validation and schema checking
+       1207 +  - **`openai_client.py`**: OpenAI API integration and LLM communication
+       1208 +  - **`response_formatter.py`**: Real-time streaming response formatting
+       1209 +  - **`context_manager.py`**: Token management and conversation truncation
+       1210    
+       1211    ### Phase 2 Enhancement Files:
+       1212    - **`knowledge_retriever.py`**: RAG knowledge retrieval with vector search
+       1213 -  - **`response_formatter.py`**: Real-time streaming response formatting
+       1214 -  - **`context_manager.py`**: Token management and conversation truncation
+       1213    - **`tool_executor.py`**: Enhanced parallel tool execution with correlation
+       1214    - **`tool_processor.py`**: Tool result processing and formatting
+       1215    
+
+⏺ Update Todos
+  ⎿  ☒ Move llm/, streaming/, and context/ modules from Phase 2 to Phase 1
+     ☒ Update Phase 1 structure with additional modules
+     ☒ Remove moved modules from Phase 2 structure
+
+⏺ I've successfully moved the llm/, streaming/, and context/ modules from Phase 2 to Phase 1 as
+  requested. Here's what was updated:
+
+  Phase 1 Now Includes:
+
+  - llm/ module with OpenAI client, model config, and response parsing
+  - streaming/ module with response formatting, stream processing, and WebSocket support
+  - context/ module with context management, token counting, and message compression
+
+  Updated Phase 1 Structure:
+
+  - Added 3 new core modules (llm/, streaming/, context/)
+  - Enhanced unit tests to cover LLM client, streaming formats, and context management
+  - Added integration tests for streaming + tools and context overflow handling
+  - Included streaming agent and context-aware bot examples
+
+  Streamlined Phase 2:
+
+  - Now focuses primarily on knowledge/RAG integration
+  - Enhanced parallel tool execution and processing
+  - Reduced complexity by moving foundational streaming/context features to Phase 1
+
+  Benefits of This Restructure:
+
+  - Phase 1 becomes more complete with essential streaming and context features
+  - Phase 2 can focus on advanced RAG capabilities without basic infrastructure concerns
+  - Better logical separation between core functionality and domain-specific features
+  - Developers get streaming and context management from the start rather than waiting until
+  Phase 2
+
+  This restructure makes Phase 1 more robust and production-ready while keeping Phase 2 focused
+  on knowledge enhancement capabilities.
+
+> ### Phase 1: Core Loop Foundation (Weeks 1-2)
+
+  **Objective**: Establish basic ReAct agent execution with tool calling capabilities
+
+  **Functions to Implement**:
+  1. **AgentState class** (`agent_state.py`)
+     - Message history management
+     - Context tracking
+     - Basic state serialization
+
+  2. **AgentRunner class** (`agent_runner.py`)
+     - `stream_execute()` method
+     - `_execute_react_loop()` core loop
+     - `_should_use_tools()` decision logic
+
+  3. **ReActAgent class** (`react_agent.py`)
+     - `execute_with_tools()` main execution
+     - `_process_llm_response()` response parsing
+     - `_execute_tool_calls()` basic tool execution
+
+  4. **validate_tool_calls()** (`tool_validation.py`)
+     - Basic parameter validation
+     - Schema compliance checking
+     - Simple error reporting
+
+  5. **MessageProcessor class** (`message_processor.py`)
+     - `process_function_call()` handling
+     - `process_tool_response()` processing
+     - `process_model_answer()` text responses
+
+  **Phase 1 Deliverables**:
+  - Working ReAct loop with LLM and tools
+  - Basic conversation state management
+  - Simple tool call validation
+  - Synchronous tool execution
+  - Plain text response formatting
+
+  **Testing Strategy**:
+  ```python
+  # Unit Tests
+  test_agent_state_management()           # State creation, updates, serialization
+  test_basic_tool_call_validation()       # Schema validation, parameter checking
+  test_react_loop_execution()             # End-to-end loop with mock LLM
+  test_message_processing()               # Event handling and message routing
+
+  # Integration Tests
+  test_single_tool_execution()            # Execute one tool successfully
+  test_multi_turn_conversation()          # Multiple user inputs with memory
+  test_tool_call_error_handling()         # Invalid tool calls and recovery
+  test_llm_response_parsing()             # Parse function calls from LLM
+
+  # End-to-End Tests
+  test_simple_calculator_agent()          # Agent with math tools
+  test_weather_query_agent()              # Agent with API tools
+  test_conversation_continuity()          # Multi-turn with context
+
+  # Success Criteria
+  - Agent completes 10+ tool calls successfully
+  - Conversation state persists across turns
+  - Invalid tool calls are rejected gracefully
+  - Response time < 5 seconds for simple queries
+  ```
+
+  ### Phase 2: Advanced Features (Weeks 3-4)
+
+  **Objective**: Add streaming, knowledge retrieval, and context management
+
+  **Functions to Implement**:
+  1. **retrieve_knowledge()** (`knowledge_retriever.py`)
+     - Vector similarity search
+     - Document ranking and selection
+     - Multiple knowledge source support
+
+  2. **KnowledgeRetriever class** (`knowledge_retriever.py`)
+     - `retrieve()` async search
+     - `pack_knowledge_context()` formatting
+
+  3. **format_streaming_response()** (`response_formatter.py`)
+     - Real-time response streaming
+     - Multiple output formats (markdown, JSON)
+     - Metadata inclusion
+
+  4. **manage_context_window()** (`context_manager.py`)
+     - Token counting and limits
+     - Message truncation strategies
+     - Context compression
+
+  5. **parallel_tool_executor()** (enhance existing)
+     - Concurrent tool execution
+     - Dependency management
+     - Result correlation
+
+  6. **tool_result_processor()** (`tool_processor.py`)
+     - Result formatting for LLM
+     - Content truncation
+     - Error handling\
+  \
+  We should also update the plan above
+  ⎿  ⧉ Selected 57 lines from docs/python_version_plan.md in Cursor
+
+⏺ Update Todos
+  ⎿  ☐ Update Phase 1 implementation plan to include streaming and context modules
+     ☐ Update Phase 2 implementation plan to remove moved modules
+     ☐ Update deliverables and testing strategies for both phases
+
+⏺ Update Todos
+  ⎿  ☐ Update Phase 1 implementation plan to include streaming and context modules
+     ☐ Update Phase 2 implementation plan to remove moved modules
+     ☐ Update deliverables and testing strategies for both phases
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 20 additions and 4 removals                       
+       649    
+       650    ### Phase 1: Core Loop Foundation (Weeks 1-2)
+       651    
+       652 -  **Objective**: Establish basic ReAct agent execution with tool calling 
+     capabilities
+       652 +  **Objective**: Establish ReAct agent execution with streaming, context management, 
+     and tool calling capabilities
+           + and tool calling capabilities
+       653    
+       654    **Functions to Implement**:
+       655    1. **AgentState class** (`agent_state.py`)
+     ...
+       677       - `process_tool_response()` processing
+       678       - `process_model_answer()` text responses
+       679    
+       680 +  6. **OpenAIClient class** (`openai_client.py`)
+       681 +     - LLM API integration
+       682 +     - Streaming response handling
+       683 +     - Model configuration management
+       684 +  
+       685 +  7. **format_streaming_response()** (`response_formatter.py`)
+       686 +     - Real-time response streaming
+       687 +     - Multiple output formats (markdown, JSON)
+       688 +     - Metadata inclusion
+       689 +  
+       690 +  8. **manage_context_window()** (`context_manager.py`)
+       691 +     - Token counting and limits
+       692 +     - Message truncation strategies
+       693 +     - Context compression
+       694 +  
+       695    **Phase 1 Deliverables**:
+       696    - Working ReAct loop with LLM and tools
+       697 +  - Real-time streaming responses
+       698 +  - Context window management
+       699    - Basic conversation state management
+       700 -  - Simple tool call validation
+       701 -  - Synchronous tool execution
+       702 -  - Plain text response formatting
+       700 +  - Tool call validation and execution
+       701 +  - Multi-format response output
+       702    
+       703    **Testing Strategy**:
+       704    ```python
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 10 additions and 1 removal                     
+       707    test_basic_tool_call_validation()       # Schema validation, parameter checking
+       708    test_react_loop_execution()             # End-to-end loop with mock LLM
+       709    test_message_processing()               # Event handling and message routing
+       710 +  test_llm_client_integration()           # OpenAI API integration
+       711 +  test_streaming_response_format()        # Response formatting and streaming
+       712 +  test_context_window_management()        # Token limits and message truncation
+       713    
+       714    # Integration Tests
+       715    test_single_tool_execution()            # Execute one tool successfully
+       716    test_multi_turn_conversation()          # Multiple user inputs with memory
+       717    test_tool_call_error_handling()         # Invalid tool calls and recovery
+       718    test_llm_response_parsing()             # Parse function calls from LLM
+       719 +  test_streaming_with_tools()             # Real-time streaming + tool execution
+       720 +  test_context_overflow_handling()        # Large conversation management
+       721    
+       722    # End-to-End Tests
+       723    test_simple_calculator_agent()          # Agent with math tools
+       724    test_weather_query_agent()              # Agent with API tools
+       725    test_conversation_continuity()          # Multi-turn with context
+       726 +  test_streaming_conversation()           # Real-time streaming conversation
+       727 +  test_context_aware_agent()              # Context window management in action
+       728    
+       729    # Success Criteria
+       730    - Agent completes 10+ tool calls successfully
+       731 +  - Streaming responses with < 200ms first token latency
+       732 +  - Context window management prevents token overflow
+       733    - Conversation state persists across turns
+       734    - Invalid tool calls are rejected gracefully
+       735 -  - Response time < 5 seconds for simple queries
+       735 +  - Multi-format output (markdown, JSON, plain) works correctly
+       736    ```
+       737    
+       738    ### Phase 2: Advanced Features (Weeks 3-4)
+
+⏺ Update Todos
+  ⎿  ☒ Update Phase 1 implementation plan to include streaming and context modules
+     ☐ Update Phase 2 implementation plan to remove moved modules
+     ☐ Update deliverables and testing strategies for both phases
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 18 additions and 18 removals                     
+       737    
+       738    ### Phase 2: Advanced Features (Weeks 3-4)
+       739    
+       740 -  **Objective**: Add streaming, knowledge retrieval, and context management
+       740 +  **Objective**: Add knowledge retrieval (RAG) and enhanced parallel tool execution
+       741    
+       742    **Functions to Implement**:
+       743    1. **retrieve_knowledge()** (`knowledge_retriever.py`)
+     ...
+       749       - `retrieve()` async search
+       750       - `pack_knowledge_context()` formatting
+       751    
+       752 -  3. **format_streaming_response()** (`response_formatter.py`)
+       753 -     - Real-time response streaming
+       754 -     - Multiple output formats (markdown, JSON)
+       755 -     - Metadata inclusion
+       756 -  
+       757 -  4. **manage_context_window()** (`context_manager.py`)
+       758 -     - Token counting and limits
+       759 -     - Message truncation strategies
+       760 -     - Context compression
+       761 -  
+       762 -  5. **parallel_tool_executor()** (enhance existing)
+       752 +  3. **parallel_tool_executor()** (enhance existing)
+       753       - Concurrent tool execution
+       754       - Dependency management
+       755       - Result correlation
+       756    
+       757 -  6. **tool_result_processor()** (`tool_processor.py`)
+       757 +  4. **tool_result_processor()** (`tool_processor.py`)
+       758       - Result formatting for LLM
+       759       - Content truncation
+       760       - Error handling
+       761    
+       762 +  5. **DocumentProcessor class** (`document_processor.py`)
+       763 +     - Document chunking and preprocessing
+       764 +     - Metadata extraction
+       765 +     - Content optimization
+       766 +  
+       767 +  6. **VectorStore class** (`vector_store.py`)
+       768 +     - Vector database integration
+       769 +     - Similarity search optimization
+       770 +     - Index management
+       771 +  
+       772    **Phase 2 Deliverables**:
+       773 -  - Streaming responses with real-time updates
+       774 -  - RAG knowledge integration
+       775 -  - Parallel tool execution
+       776 -  - Context window management
+       777 -  - Enhanced response formatting
+       773 +  - RAG knowledge integration with vector search
+       774 +  - Enhanced parallel tool execution with dependency management
+       775 +  - Multi-source knowledge retrieval
+       776 +  - Optimized document processing pipeline
+       777 +  - Advanced tool result correlation and formatting
+       778    
+       779    **Testing Strategy**:
+       780    ```python
+
+⏺ Update(docs/python_version_plan.md)
+  ⎿  Updated docs/python_version_plan.md with 9 additions and 9 removals                 
+       780    ```python
+       781    # Unit Tests
+       782    test_knowledge_retrieval()              # Vector search and ranking
+       783 -  test_context_window_management()        # Token limits and truncation
+       784 -  test_streaming_response_format()        # Multiple format outputs
+       783    test_parallel_tool_execution()          # Concurrent execution
+       784    test_tool_result_processing()           # Result formatting
+       785 +  test_document_processing()              # Document chunking and metadata
+       786 +  test_vector_store_operations()          # Vector DB integration
+       787    
+       788    # Integration Tests
+       789    test_rag_enhanced_responses()           # Knowledge + LLM integration
+       790 -  test_streaming_with_tools()             # Real-time tool execution
+       791 -  test_context_overflow_handling()        # Large conversation management
+       790    test_parallel_api_calls()               # Multiple simultaneous tools
+       791    test_knowledge_source_failover()        # Multiple KB handling
+       792 +  test_document_to_vector_pipeline()      # End-to-end document processing
+       793 +  test_knowledge_context_injection()      # RAG context in conversations
+       794    
+       795    # Performance Tests
+       796 -  test_streaming_latency()                # < 200ms first token
+       796    test_parallel_execution_speed()         # 3x faster than sequential
+       797    test_knowledge_retrieval_speed()        # < 1s for query results
+       798 -  test_memory_usage_scaling()             # Stable with long conversations
+       798 +  test_vector_search_performance()        # Sub-second similarity search
+       799 +  test_memory_usage_scaling()             # Stable with large knowledge bases
+       800    
+       801    # Success Criteria
+       802 -  - Streaming responses with < 200ms latency
+       802    - Knowledge retrieval in < 1 second
+       803    - Parallel tools 3x faster than sequential
+       804 -  - Context window never exceeded
+       805 -  - Memory usage stable over 100+ turns
+       804 +  - Vector search accuracy > 90% for relevant documents
+       805 +  - Support for 10+ concurrent knowledge sources
+       806 +  - Memory usage stable with 100k+ documents
+       807    ```
+       808    
+       809    ### Phase 3: Production Features (Weeks 5-6)
+
+⏺ Update Todos
+  ⎿  ☒ Update Phase 1 implementation plan to include streaming and context modules
+     ☒ Update Phase 2 implementation plan to remove moved modules
+     ☒ Update deliverables and testing strategies for both phases
+
+⏺ I've successfully updated the implementation strategy to reflect the module reorganization.
+  Here are the key changes:
+
+  Updated Phase 1 (Weeks 1-2):
+
+  New Objective: Establish ReAct agent execution with streaming, context management, and tool 
+  calling capabilities
+
+  Added Functions:
+  - OpenAIClient class - LLM API integration with streaming support
+  - format_streaming_response() - Real-time response streaming with multiple formats
+  - manage_context_window() - Token counting, limits, and message truncation
+
+  Enhanced Deliverables:
+  - Real-time streaming responses
+  - Context window management
+  - Multi-format response output (markdown, JSON, plain)
+
+  Enhanced Testing:
+  - Added streaming response format tests
+  - Added context window management tests
+  - Added streaming + tools integration tests
+  - Updated success criteria to include < 200ms streaming latency
+
+  Updated Phase 2 (Weeks 3-4):
+
+  New Objective: Add knowledge retrieval (RAG) and enhanced parallel tool execution
+
+  Focused Functions:
+  - retrieve_knowledge() and KnowledgeRetriever class
+  - parallel_tool_executor() and tool_result_processor()
+  - DocumentProcessor class and VectorStore class
+
+  Refined Deliverables:
+  - RAG knowledge integration with vector search
+  - Enhanced parallel tool execution with dependency management
+  - Multi-source knowledge retrieval
+  - Optimized document processing pipeline
+
+  Updated Testing:
+  - Removed streaming/context tests (moved to Phase 1)
+  - Added vector database integration tests
+  - Added document processing pipeline tests
+  - Updated success criteria for knowledge-focused metrics
+
+  Benefits of This Update:
+
+  - Phase 1 is now more complete with essential streaming and context features
+  - Phase 2 has clearer focus on knowledge/RAG capabilities
+  - Testing strategies align with actual module organization
+  - Success criteria are more specific to each phase's capabilities
+
+  The implementation strategy now accurately reflects the restructured project organization and
+  provides clearer development milestones.
+

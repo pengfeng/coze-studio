@@ -649,7 +649,7 @@ async def interrupt_handler(
 
 ### Phase 1: Core Loop Foundation (Weeks 1-2)
 
-**Objective**: Establish basic ReAct agent execution with tool calling capabilities
+**Objective**: Establish ReAct agent execution with streaming, context management, and tool calling capabilities
 
 **Functions to Implement**:
 1. **AgentState class** (`agent_state.py`)
@@ -677,12 +677,28 @@ async def interrupt_handler(
    - `process_tool_response()` processing
    - `process_model_answer()` text responses
 
+6. **OpenAIClient class** (`openai_client.py`)
+   - LLM API integration
+   - Streaming response handling
+   - Model configuration management
+
+7. **format_streaming_response()** (`response_formatter.py`)
+   - Real-time response streaming
+   - Multiple output formats (markdown, JSON)
+   - Metadata inclusion
+
+8. **manage_context_window()** (`context_manager.py`)
+   - Token counting and limits
+   - Message truncation strategies
+   - Context compression
+
 **Phase 1 Deliverables**:
 - Working ReAct loop with LLM and tools
+- Real-time streaming responses
+- Context window management
 - Basic conversation state management
-- Simple tool call validation
-- Synchronous tool execution
-- Plain text response formatting
+- Tool call validation and execution
+- Multi-format response output
 
 **Testing Strategy**:
 ```python
@@ -691,28 +707,37 @@ test_agent_state_management()           # State creation, updates, serialization
 test_basic_tool_call_validation()       # Schema validation, parameter checking
 test_react_loop_execution()             # End-to-end loop with mock LLM
 test_message_processing()               # Event handling and message routing
+test_llm_client_integration()           # OpenAI API integration
+test_streaming_response_format()        # Response formatting and streaming
+test_context_window_management()        # Token limits and message truncation
 
 # Integration Tests
 test_single_tool_execution()            # Execute one tool successfully
 test_multi_turn_conversation()          # Multiple user inputs with memory
 test_tool_call_error_handling()         # Invalid tool calls and recovery
 test_llm_response_parsing()             # Parse function calls from LLM
+test_streaming_with_tools()             # Real-time streaming + tool execution
+test_context_overflow_handling()        # Large conversation management
 
 # End-to-End Tests
 test_simple_calculator_agent()          # Agent with math tools
 test_weather_query_agent()              # Agent with API tools
 test_conversation_continuity()          # Multi-turn with context
+test_streaming_conversation()           # Real-time streaming conversation
+test_context_aware_agent()              # Context window management in action
 
 # Success Criteria
 - Agent completes 10+ tool calls successfully
+- Streaming responses with < 200ms first token latency
+- Context window management prevents token overflow
 - Conversation state persists across turns
 - Invalid tool calls are rejected gracefully
-- Response time < 5 seconds for simple queries
+- Multi-format output (markdown, JSON, plain) works correctly
 ```
 
 ### Phase 2: Advanced Features (Weeks 3-4)
 
-**Objective**: Add streaming, knowledge retrieval, and context management
+**Objective**: Add knowledge retrieval (RAG) and enhanced parallel tool execution
 
 **Functions to Implement**:
 1. **retrieve_knowledge()** (`knowledge_retriever.py`)
@@ -724,61 +749,61 @@ test_conversation_continuity()          # Multi-turn with context
    - `retrieve()` async search
    - `pack_knowledge_context()` formatting
 
-3. **format_streaming_response()** (`response_formatter.py`)
-   - Real-time response streaming
-   - Multiple output formats (markdown, JSON)
-   - Metadata inclusion
-
-4. **manage_context_window()** (`context_manager.py`)
-   - Token counting and limits
-   - Message truncation strategies
-   - Context compression
-
-5. **parallel_tool_executor()** (enhance existing)
+3. **parallel_tool_executor()** (enhance existing)
    - Concurrent tool execution
    - Dependency management
    - Result correlation
 
-6. **tool_result_processor()** (`tool_processor.py`)
+4. **tool_result_processor()** (`tool_processor.py`)
    - Result formatting for LLM
    - Content truncation
    - Error handling
 
+5. **DocumentProcessor class** (`document_processor.py`)
+   - Document chunking and preprocessing
+   - Metadata extraction
+   - Content optimization
+
+6. **VectorStore class** (`vector_store.py`)
+   - Vector database integration
+   - Similarity search optimization
+   - Index management
+
 **Phase 2 Deliverables**:
-- Streaming responses with real-time updates
-- RAG knowledge integration
-- Parallel tool execution
-- Context window management
-- Enhanced response formatting
+- RAG knowledge integration with vector search
+- Enhanced parallel tool execution with dependency management
+- Multi-source knowledge retrieval
+- Optimized document processing pipeline
+- Advanced tool result correlation and formatting
 
 **Testing Strategy**:
 ```python
 # Unit Tests
 test_knowledge_retrieval()              # Vector search and ranking
-test_context_window_management()        # Token limits and truncation
-test_streaming_response_format()        # Multiple format outputs
 test_parallel_tool_execution()          # Concurrent execution
 test_tool_result_processing()           # Result formatting
+test_document_processing()              # Document chunking and metadata
+test_vector_store_operations()          # Vector DB integration
 
 # Integration Tests
 test_rag_enhanced_responses()           # Knowledge + LLM integration
-test_streaming_with_tools()             # Real-time tool execution
-test_context_overflow_handling()        # Large conversation management
 test_parallel_api_calls()               # Multiple simultaneous tools
 test_knowledge_source_failover()        # Multiple KB handling
+test_document_to_vector_pipeline()      # End-to-end document processing
+test_knowledge_context_injection()      # RAG context in conversations
 
 # Performance Tests
-test_streaming_latency()                # < 200ms first token
 test_parallel_execution_speed()         # 3x faster than sequential
 test_knowledge_retrieval_speed()        # < 1s for query results
-test_memory_usage_scaling()             # Stable with long conversations
+test_vector_search_performance()        # Sub-second similarity search
+test_memory_usage_scaling()             # Stable with large knowledge bases
 
 # Success Criteria
-- Streaming responses with < 200ms latency
 - Knowledge retrieval in < 1 second
 - Parallel tools 3x faster than sequential
-- Context window never exceeded
-- Memory usage stable over 100+ turns
+- Vector search accuracy > 90% for relevant documents
+- Support for 10+ concurrent knowledge sources
+- Memory usage stable with 100k+ documents
 ```
 
 ### Phase 3: Production Features (Weeks 5-6)
