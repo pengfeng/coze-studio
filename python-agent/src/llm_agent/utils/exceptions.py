@@ -117,3 +117,28 @@ class TemplateError(AgentError):
 class ToolExecutionError(ToolError):
     """Exception raised for tool execution failures."""
     pass
+
+
+class TimeoutError(AgentError):
+    """Exception raised for timeout errors."""
+    pass
+
+
+class ConnectionError(AgentError):
+    """Exception raised for connection errors."""
+    pass
+
+
+class KnowledgeError(AgentError):
+    """Exception raised for knowledge system errors."""
+    pass
+
+
+class DocumentError(AgentError):
+    """Exception raised for document processing errors."""
+    pass
+
+
+class VectorStoreError(AgentError):
+    """Exception raised for vector store errors."""
+    pass

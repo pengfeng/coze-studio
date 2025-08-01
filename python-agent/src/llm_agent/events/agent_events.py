@@ -9,6 +9,7 @@ from datetime import datetime
 class EventType(Enum):
     """Types of events that can occur during agent execution."""
     
+    # Legacy event types
     FUNCTION_CALL = "function_call"
     TOOL_RESPONSE = "tool_response"
     MODEL_ANSWER = "model_answer"
@@ -17,6 +18,19 @@ class EventType(Enum):
     ERROR = "error"
     STREAM_DELTA = "stream_delta"
     CONTEXT_UPDATE = "context_update"
+    
+    # Expected event types from tests
+    CONVERSATION_START = "conversation_start"
+    CONVERSATION_COMPLETE = "conversation_complete"
+    LLM_REQUEST_START = "llm_request_start"
+    RESPONSE_CHUNK = "response_chunk"
+    RESPONSE_COMPLETE = "response_complete"
+    TOOL_CALLS_GENERATED = "tool_calls_generated"
+    TOOL_EXECUTION_START = "tool_execution_start"
+    TOOL_EXECUTION_COMPLETE = "tool_execution_complete"
+    TOOL_EXECUTION_FAILED = "tool_execution_failed"
+    TOOL_VALIDATION_FAILED = "tool_validation_failed"
+    CONTEXT_TRUNCATED = "context_truncated"
 
 
 @dataclass
@@ -34,6 +48,34 @@ class ToolCall:
             "name": self.name,
             "arguments": self.arguments
         }
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ToolCall":
+        """Create ToolCall from dictionary."""
+        return cls(
+            id=data["id"],
+            name=data["name"],
+            arguments=data["arguments"]
+        )
+    
+    @classmethod
+    def from_openai_format(cls, data: Dict[str, Any]) -> "ToolCall":
+        """Create ToolCall from OpenAI API format."""
+        import json
+        
+        function_data = data["function"]
+        
+        # Parse arguments JSON string
+        try:
+            arguments = json.loads(function_data["arguments"])
+        except json.JSONDecodeError:
+            arguments = {}
+        
+        return cls(
+            id=data["id"],
+            name=function_data["name"],
+            arguments=arguments
+        )
 
 
 @dataclass
@@ -41,144 +83,150 @@ class ToolResult:
     """Represents the result of a tool execution."""
     
     tool_call_id: str
-    content: str
-    success: bool
-    metadata: Optional[Dict[str, Any]] = None
+    name: str
+    result: Dict[str, Any]
+    success: bool = True
     error: Optional[str] = None
+    metadata: Optional[Dict[str, Any]] = None
     
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary representation."""
         return {
             "tool_call_id": self.tool_call_id,
-            "content": self.content,
+            "name": self.name,
+            "result": self.result,
             "success": self.success,
-            "metadata": self.metadata,
-            "error": self.error
+            "error": self.error,
+            "metadata": self.metadata
         }
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ToolResult":
+        """Create ToolResult from dictionary."""
+        return cls(
+            tool_call_id=data["tool_call_id"],
+            name=data["name"],
+            result=data["result"],
+            success=data.get("success", True),
+            error=data.get("error"),
+            metadata=data.get("metadata")
+        )
+    
+    def is_success(self) -> bool:
+        """Check if the tool execution was successful."""
+        # Check both the success field and the result dict
+        if not self.success:
+            return False
+        
+        # Also check if result dict has success field
+        if isinstance(self.result, dict) and "success" in self.result:
+            return bool(self.result["success"])
+        
+        return self.success
+    
+    def get_error(self) -> Optional[str]:
+        """Get the error message if any."""
+        # First check the error field
+        if self.error:
+            return self.error
+        
+        # Also check if result dict has error field
+        if isinstance(self.result, dict) and "error" in self.result:
+            return self.result["error"]
+        
+        return None
 
 
 @dataclass
 class Document:
     """Represents a knowledge document."""
     
+    id: str
+    title: str
     content: str
-    metadata: Dict[str, Any]
-    relevance_score: float
-    source: str
+    metadata: Optional[Dict[str, Any]] = None
+    relevance_score: Optional[float] = None
+    source: Optional[str] = None
+    
+    def __post_init__(self):
+        """Initialize default values."""
+        if self.metadata is None:
+            self.metadata = {}
     
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary representation."""
         return {
+            "id": self.id,
+            "title": self.title,
             "content": self.content,
             "metadata": self.metadata,
             "relevance_score": self.relevance_score,
             "source": self.source
         }
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "Document":
+        """Create Document from dictionary."""
+        return cls(
+            id=data["id"],
+            title=data["title"],
+            content=data["content"],
+            metadata=data.get("metadata"),
+            relevance_score=data.get("relevance_score"),
+            source=data.get("source")
+        )
+    
+    def get_preview(self, max_length: int = 100) -> str:
+        """Get a preview of the document content."""
+        if len(self.content) <= max_length:
+            return self.content
+        return self.content[:max_length] + "..."
 
 
 @dataclass
 class AgentEvent:
     """Represents an event during agent execution."""
     
-    event_type: EventType
-    content: Optional[str] = None
-    tool_calls: Optional[List[ToolCall]] = None
-    tool_results: Optional[List[ToolResult]] = None
-    knowledge: Optional[List[Document]] = None
-    metadata: Optional[Dict[str, Any]] = None
+    type: EventType
+    data: Dict[str, Any]
     timestamp: Optional[datetime] = None
     
-    def __post_init__(self) -> None:
-        """Set timestamp if not provided."""
+    def __post_init__(self):
+        """Initialize default values."""
         if self.timestamp is None:
             self.timestamp = datetime.utcnow()
     
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary representation."""
         return {
-            "event_type": self.event_type.value,
-            "content": self.content,
-            "tool_calls": [tc.to_dict() for tc in self.tool_calls] if self.tool_calls else None,
-            "tool_results": [tr.to_dict() for tr in self.tool_results] if self.tool_results else None,
-            "knowledge": [doc.to_dict() for doc in self.knowledge] if self.knowledge else None,
-            "metadata": self.metadata,
+            "type": self.type.value,
+            "data": self.data,
             "timestamp": self.timestamp.isoformat() if self.timestamp else None
         }
     
     @classmethod
-    def function_call(
-        cls, 
-        tool_calls: List[ToolCall], 
-        metadata: Optional[Dict[str, Any]] = None
-    ) -> "AgentEvent":
-        """Create a function call event."""
+    def from_dict(cls, data: Dict[str, Any]) -> "AgentEvent":
+        """Create AgentEvent from dictionary."""
+        event_type = EventType(data["type"])
+        timestamp = None
+        if data.get("timestamp"):
+            timestamp = datetime.fromisoformat(data["timestamp"])
+        
         return cls(
-            event_type=EventType.FUNCTION_CALL,
-            tool_calls=tool_calls,
-            metadata=metadata
+            type=event_type,
+            data=data["data"],
+            timestamp=timestamp
         )
     
-    @classmethod
-    def tool_response(
-        cls, 
-        tool_results: List[ToolResult], 
-        metadata: Optional[Dict[str, Any]] = None
-    ) -> "AgentEvent":
-        """Create a tool response event."""
-        return cls(
-            event_type=EventType.TOOL_RESPONSE,
-            tool_results=tool_results,
-            metadata=metadata
-        )
+    def is_error(self) -> bool:
+        """Check if this is an error event."""
+        return self.type == EventType.ERROR
     
-    @classmethod
-    def model_answer(
-        cls, 
-        content: str, 
-        metadata: Optional[Dict[str, Any]] = None
-    ) -> "AgentEvent":
-        """Create a model answer event."""
-        return cls(
-            event_type=EventType.MODEL_ANSWER,
-            content=content,
-            metadata=metadata
-        )
-    
-    @classmethod
-    def knowledge_retrieval(
-        cls, 
-        knowledge: List[Document], 
-        metadata: Optional[Dict[str, Any]] = None
-    ) -> "AgentEvent":
-        """Create a knowledge retrieval event."""
-        return cls(
-            event_type=EventType.KNOWLEDGE,
-            knowledge=knowledge,
-            metadata=metadata
-        )
-    
-    @classmethod
-    def stream_delta(
-        cls, 
-        content: str, 
-        metadata: Optional[Dict[str, Any]] = None
-    ) -> "AgentEvent":
-        """Create a streaming delta event."""
-        return cls(
-            event_type=EventType.STREAM_DELTA,
-            content=content,
-            metadata=metadata
-        )
-    
-    @classmethod
-    def error(
-        cls, 
-        content: str, 
-        metadata: Optional[Dict[str, Any]] = None
-    ) -> "AgentEvent":
-        """Create an error event."""
-        return cls(
-            event_type=EventType.ERROR,
-            content=content,
-            metadata=metadata
-        )
+    def is_final(self) -> bool:
+        """Check if this is a final event that ends conversation flow."""
+        final_types = {
+            EventType.CONVERSATION_COMPLETE,
+            EventType.RESPONSE_COMPLETE,
+            EventType.ERROR
+        }
+        return self.type in final_types

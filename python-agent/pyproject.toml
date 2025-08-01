@@ -16,10 +16,12 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 dependencies = [
     "openai>=1.0.0",
     "asyncio-mqtt>=0.13.0",
@@ -69,7 +71,7 @@ python_functions = ["test_*"]
 
 [tool.black]
 line-length = 88
-target-version = ["py311"]
+target-version = ["py39"]
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -92,7 +94,7 @@ line_length = 88
 known_first_party = ["llm_agent"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.9"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

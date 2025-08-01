@@ -90,11 +90,14 @@ class AgentState:
         self.user_id = user_id
         self.max_messages = max_messages
         
-        self.messages: List[Message] = []
+        self._messages: List[Message] = []
         self.current_tool_calls: Dict[str, ToolCall] = {}
         self.execution_history: List[AgentEvent] = []
         self.context_variables: Dict[str, Any] = {}
         self.metadata: Dict[str, Any] = {}
+        
+        # For ConversationContext compatibility
+        self.turn_count = 0
         
         self._created_at = datetime.utcnow()
         self._updated_at = datetime.utcnow()
@@ -127,27 +130,28 @@ class AgentState:
             tool_call_id=tool_call_id
         )
         
-        self.messages.append(message)
+        self._messages.append(message)
         self._updated_at = datetime.utcnow()
         
         # Trim messages if we exceed max_messages
-        if len(self.messages) > self.max_messages:
+        if len(self._messages) > self.max_messages:
             # Keep system messages and trim from the middle
-            system_messages = [m for m in self.messages if m.role == "system"]
-            other_messages = [m for m in self.messages if m.role != "system"]
+            system_messages = [m for m in self._messages if m.role == "system"]
+            other_messages = [m for m in self._messages if m.role != "system"]
             
             if len(other_messages) > self.max_messages - len(system_messages):
                 # Keep the most recent messages
                 keep_count = self.max_messages - len(system_messages)
                 other_messages = other_messages[-keep_count:]
             
-            self.messages = system_messages + other_messages
+            self._messages = system_messages + other_messages
             
-        logger.debug(f"Added {role} message to state (total: {len(self.messages)})")
+        logger.debug(f"Added {role} message to state (total: {len(self._messages)})")
     
     def add_user_message(self, content: str, metadata: Optional[Dict[str, Any]] = None) -> None:
         """Add a user message to the conversation."""
         self.add_message("user", content, metadata)
+        self.turn_count += 1
     
     def add_assistant_message(
         self, 
@@ -197,7 +201,7 @@ class AgentState:
         """
         formatted_messages = []
         
-        for message in self.messages:
+        for message in self._messages:
             msg_dict = {
                 "role": message.role,
                 "content": message.content
@@ -248,7 +252,7 @@ class AgentState:
             "session_id": self.session_id,
             "user_id": self.user_id,
             "max_messages": self.max_messages,
-            "messages": [msg.to_dict() for msg in self.messages],
+            "messages": [msg.to_dict() for msg in self._messages],
             "current_tool_calls": {
                 call_id: call.to_dict() 
                 for call_id, call in self.current_tool_calls.items()
@@ -283,7 +287,7 @@ class AgentState:
             
             # Restore messages
             for msg_data in data.get("messages", []):
-                state.messages.append(Message.from_dict(msg_data))
+                state._messages.append(Message.from_dict(msg_data))
             
             # Restore current tool calls
             for call_id, call_data in data.get("current_tool_calls", {}).items():
@@ -324,18 +328,42 @@ class AgentState:
     
     def get_message_count(self) -> int:
         """Get the current number of messages in history."""
-        return len(self.messages)
+        return len(self._messages)
     
     def get_last_message(self) -> Optional[Message]:
         """Get the most recent message."""
-        return self.messages[-1] if self.messages else None
+        return self._messages[-1] if self._messages else None
     
     def clear_messages(self) -> None:
         """Clear all messages from history."""
-        self.messages.clear()
+        self._messages.clear()
         self._updated_at = datetime.utcnow()
         logger.debug("Cleared all messages from state")
     
     def __str__(self) -> str:
         """String representation of agent state."""
-        return f"AgentState(session={self.session_id}, messages={len(self.messages)})"
+        return f"AgentState(session={self.session_id}, messages={len(self._messages)})"
+    
+    # ConversationContext compatibility methods
+    def set_system_prompt(self, prompt: str) -> None:
+        """Set system prompt (ConversationContext compatibility)."""
+        self.add_system_message(prompt)
+    
+    def add_tool_result(self, tool_call_id: str, name: str, result: Dict[str, Any]) -> None:
+        """Add tool result (ConversationContext compatibility)."""
+        # Convert result to content string
+        content = json.dumps(result) if isinstance(result, dict) else str(result)
+        self.add_tool_message(content, tool_call_id)
+    
+    @property 
+    def messages(self) -> List[Dict[str, Any]]:
+        """Get messages in dictionary format for ConversationContext compatibility."""
+        return self._get_messages_as_dicts()
+    
+    def _get_messages_as_dicts(self) -> List[Dict[str, Any]]:
+        """Get messages in dictionary format for ConversationContext compatibility."""
+        return self.get_messages_for_llm()
+
+
+# Backward compatibility alias
+ConversationContext = AgentState
