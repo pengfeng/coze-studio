@@ -39,6 +39,22 @@ class ValidationError(AgentError):
     pass
 
 
+class ToolValidationError(ValidationError):
+    """Exception raised for tool validation errors."""
+    
+    def __init__(
+        self,
+        tool_name: str,
+        error_type: str,
+        message: str,
+        suggested_fix: Optional[str] = None
+    ) -> None:
+        super().__init__(message)
+        self.tool_name = tool_name
+        self.error_type = error_type
+        self.suggested_fix = suggested_fix
+
+
 class StreamingError(AgentError):
     """Exception raised for streaming-related errors."""
     pass

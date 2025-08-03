@@ -5,8 +5,11 @@ from llm_agent.utils.exceptions import (
     LLMError,
     ToolError,
     ValidationError,
+    ToolValidationError,
     StreamingError,
-    ContextError
+    ContextError,
+    SchemaError,
+    SecurityError
 )
 
 __all__ = [
@@ -14,6 +17,9 @@ __all__ = [
     "LLMError", 
     "ToolError",
     "ValidationError",
+    "ToolValidationError",
     "StreamingError",
-    "ContextError"
+    "ContextError",
+    "SchemaError",
+    "SecurityError"
 ]

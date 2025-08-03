@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from llm_agent.events.agent_events import ToolCall
-from llm_agent.utils.exceptions import ValidationError, SchemaError, SecurityError
+from llm_agent.utils.exceptions import ValidationError, SchemaError, SecurityError, ToolValidationError
 from llm_agent.utils.logging import get_logger
 
 logger = get_logger(__name__)
